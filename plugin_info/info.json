@@ -1,0 +1,25 @@
+{
+  "id": "sectoralarm",
+  "name": "Sector Alarm",
+  "description": "Sector Alarm : centrales, découverte, périphériques et commandes PIN (expérimental)",
+  "licence": "MIT",
+  "author": "Community prototype",
+  "require": "4.3",
+  "category": "security",
+  "hasDependency": false,
+  "hasOwnDeamon": false,
+  "language": [
+    "fr_FR"
+  ],
+  "compatibility": [
+    "miniplus",
+    "smart",
+    "rpi",
+    "docker",
+    "diy",
+    "v4"
+  ],
+  "version": "0.4.60",
+  "display": "panel",
+  "mobile": "panel"
+}

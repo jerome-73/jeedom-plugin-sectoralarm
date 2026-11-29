@@ -1,0 +1,67 @@
+# Sector Alarm - Jeedom plugin
+# Development and runtime exclusions
+
+# Runtime data
+/data/
+/logs/
+/log/
+/tmp/
+/cache/
+
+# Internal development directories
+/archives/
+/audits/
+/benchmarks/
+/build/
+/project/
+/reference/
+/tools/
+/upstream/
+
+# Sensitive local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local databases and logs
+*.log
+*.sqlite
+*.sqlite3
+*.sql
+
+# Archives and backups
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.bak
+*.swp
+*~
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# PHP development files
+.phpunit.result.cache
+.phpunit.cache/
+
+# JavaScript development files
+node_modules/
+coverage/
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
