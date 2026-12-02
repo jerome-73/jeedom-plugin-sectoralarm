@@ -51,36 +51,59 @@
     // La navigation existante (boutons précédent/suivant/miniatures) reste inchangée.
     // Le retour à 1× intervient avant tout remplacement de la photo.
     gallery.addEventListener('click', function (ev) {
-      if (ev.target.closest('.sa-prev, .sa-next, .sa-photo button, .sa-return')) resetZoom();
+      if (ev.target.closest('.sa-prev, .sa-next, .sa-photo .sa-open-photo, .sa-return')) resetZoom();
     }, true);
 
-    // Ne pas déclencher de changement de photo sur un glissement servant à explorer
-    // une image zoomée; bloquer le code de navigation présent dans la modale.
-    var touchPointers = new Set();
-    var wasPinching = false;
-    stage.addEventListener('pointerdown', function (ev) {
-      if (ev.pointerType === 'touch') {
-        touchPointers.add(ev.pointerId);
-        if (touchPointers.size > 1) wasPinching = true;
+    // Navigation par glissement à 1× uniquement. À 2×, les événements sont
+    // laissés au moteur de zoom pour permettre le déplacement souris/tactile.
+    // Ne jamais intercepter en phase capture : cela empêcherait l'image de
+    // recevoir les Pointer Events et désactiverait le glisser-déplacer.
+    var swipe = null;
+    var activePointers = new Set();
+    stage.addEventListener('pointerdown', function(ev) {
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      activePointers.add(ev.pointerId);
+      if (activePointers.size > 1 || currentScale() > 1.01) {
+        swipe = null;
+        return;
       }
-      if (currentScale() > 1.01) {
-        delete stage.dataset.startX;
-        ev.stopPropagation();
-      }
-    }, true);
-    stage.addEventListener('pointerup', function (ev) {
-      if (ev.pointerType === 'touch') touchPointers.delete(ev.pointerId);
-      if (currentScale() > 1.01 || wasPinching) {
-        delete stage.dataset.startX;
-        ev.stopPropagation();
-      }
-      if (!touchPointers.size) wasPinching = false;
-    }, true);
-    stage.addEventListener('pointercancel', function (ev) {
-      touchPointers.delete(ev.pointerId);
-      delete stage.dataset.startX;
-      if (!touchPointers.size) wasPinching = false;
-    }, true);
+      swipe = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+    });
+    stage.addEventListener('pointermove', function(ev) {
+      if (swipe && swipe.id === ev.pointerId && currentScale() > 1.01) swipe = null;
+    });
+    function clearSwipe(ev) {
+      activePointers.delete(ev.pointerId);
+      if (activePointers.size === 0 && !swipe) return;
+      if (!swipe || swipe.id !== ev.pointerId) return;
+      var dx = ev.clientX - swipe.x;
+      var dy = ev.clientY - swipe.y;
+      swipe = null;
+      if (currentScale() > 1.01 || activePointers.size || Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy)*1.25) return;
+      var buttons = gallery.querySelectorAll('.sa-photo .sa-open-photo');
+      var index = Number(gallery.dataset.currentIndex) + (dx < 0 ? 1 : -1);
+      if (index < 0 || index >= buttons.length) return;
+      var b = buttons[index];
+      gallery.dataset.currentIndex = String(index);
+      photo.src = b.dataset.photoUrl;
+      gallery.querySelector('.sa-viewer-time').textContent = b.querySelector('time').textContent;
+      var prev = gallery.querySelector('.sa-prev'), next = gallery.querySelector('.sa-next');
+      if (prev) prev.disabled = index === 0;
+      if (next) next.disabled = index === buttons.length-1;
+      resetZoom();
+    }
+    stage.addEventListener('pointerup', clearSwipe);
+    stage.addEventListener('pointercancel', function(ev) { activePointers.delete(ev.pointerId); swipe=null; });
+    // Mise à jour du compteur aussi pour les clics des flèches/miniatures.
+    var position = gallery.querySelector('.sa-position');
+    function refreshPosition() {
+      if (!position) return;
+      var count = gallery.querySelectorAll('.sa-photo .sa-open-photo').length;
+      var idx = Number(gallery.dataset.currentIndex);
+      position.textContent = count ? (idx+1) + ' / ' + count : '';
+    }
+    new MutationObserver(refreshPosition).observe(gallery, { attributes:true, attributeFilter:['data-current-index'] });
+    refreshPosition();
 
     // Double-clic/double-tap : revenir à l'image entière.
     stage.addEventListener('dblclick', function (ev) {

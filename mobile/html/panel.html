@@ -1,2 +1,16 @@
+<style>
+  #sectoralarmMobilePanel .eqLogic-widget {
+    box-sizing: border-box;
+    max-width: calc(100% - 1rem);
+  }
+
+  #sectoralarmMobilePanel .cmd-widget[data-type="info"][data-subtype="string"],
+  #sectoralarmMobilePanel .cmd-widget[data-type="info"][data-subtype="string"] .state {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+</style>
 <div id="sectoralarmMobilePanel" class="div_displayEquipement"></div>
 <script src="core/php/getJS.php?file=plugins/sectoralarm/mobile/js/panel.js"></script>

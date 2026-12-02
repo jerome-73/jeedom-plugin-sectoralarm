@@ -951,14 +951,16 @@ class sectoralarm extends eqLogic {
     return $removed;
   }
 
-  /**
-   * Core Jeedom invokes preRemove() on equipment deletion, including calls
-   * outside the plugin page. Preflight ALL children before deleting any one:
-   * a mismatching remote panel ID is a cross-installation integrity error.
-   * Only equipment explicitly attached to this panel is considered.
-   */
-  public function preRemove() {
-    if ($this->getConfiguration('sector_kind','panel')!=='panel') return;
+  public function remove() {
+    if ($this->getConfiguration('sector_kind','panel')!=='panel') return parent::remove();
+    // Jeedom removes this equipment's commands before DB::remove calls preRemove.
+    $plan=$this->planPanelRemoval();
+    sectoralarmRemovalContext::setPlan($this,$plan);
+    try { return parent::remove(); }
+    finally { sectoralarmRemovalContext::clearPlan($this); }
+  }
+
+  private function planPanelRemoval() {
     $panelId=trim(strval($this->getConfiguration('panel_id','')));
     $children=array();
     foreach ((array)self::byType('sectoralarm') as $candidate) {
@@ -987,7 +989,8 @@ class sectoralarm extends eqLogic {
       if (!is_dir($base) || is_link($base))
         throw new Exception('Dossier de stockage Sector Alarm invalide : suppression annulée');
       $folder=$base.'/'.$namespace;
-      if (is_link($folder)) throw new Exception('Dossier de l’installation invalide : suppression annulée');
+      if (is_link($folder) || (file_exists($folder) && !is_dir($folder)))
+        throw new Exception('Dossier de l’installation invalide : suppression annulée');
       if (is_dir($folder)) {
         $scan=new RecursiveIteratorIterator(
           new RecursiveDirectoryIterator($folder,FilesystemIterator::SKIP_DOTS),
@@ -1000,6 +1003,18 @@ class sectoralarm extends eqLogic {
         }
       }
     }
+    $preservePhotos=sectoralarmRemovalContext::shouldPreservePhotos($this->getId());
+    return array(
+      'children'=>$children,
+      'preservePhotos'=>$preservePhotos,
+      'preservedPhotoCount'=>$preservePhotos ? $this->getLocalPhotoArchiveCount() : 0
+    );
+  }
+
+  public function preRemove() {
+    if ($this->getConfiguration('sector_kind','panel')!=='panel') return;
+    $plan=sectoralarmRemovalContext::getPlan($this) ?? $this->planPanelRemoval();
+    $children=$plan['children'];
     foreach ($children as $child) {
       // Explicitly purge info histories; Jeedom then removes the commands and
       // their other configuration when eqLogic::remove() is called.
@@ -1011,8 +1026,8 @@ class sectoralarm extends eqLogic {
     // The "simple" UI deletion deliberately retains the namespace archive.
     // Images become orphaned after panel deletion; they are NOT exposed by a
     // freshly created central, which receives a new storage namespace.
-    $preservePhotos=sectoralarmRemovalContext::shouldPreservePhotos($this->getId());
-    $preservedPhotoCount=$preservePhotos ? $this->getLocalPhotoArchiveCount() : 0;
+    $preservePhotos=$plan['preservePhotos'];
+    $preservedPhotoCount=$plan['preservedPhotoCount'];
     $removedFiles=$preservePhotos ? 0 : $this->purgeInstallationFiles();
     foreach ((array)$this->getCmd('info') as $cmd) {
       if (is_object($cmd)) history::removes($cmd->getId());
@@ -1799,6 +1814,58 @@ class sectoralarm extends eqLogic {
       return $this->callSectorRaw($action,$pin,$panelIdOverride,$options);
     } finally { sectoralarmCameraQueue::unlock($api); }
   }
+  private static function runPythonClient($script,$input,$limit,$timeout) {
+    if (!is_string($input) || strlen($input)>32768) throw new RuntimeException('Requête Python invalide ou trop volumineuse');
+    $deadline=hrtime(true)+$timeout*1000000000;
+    $process=proc_open(array('python3',$script),array(0=>array('pipe','r'),1=>array('pipe','w'),2=>array('pipe','w')),$pipes,null,null,array('bypass_shell'=>true));
+    if (!is_resource($process)) throw new RuntimeException('Python indisponible');
+    $output='';
+    $finished=false;
+    try {
+      foreach ($pipes as $pipe) {
+        if (!stream_set_blocking($pipe,false)) throw new RuntimeException('Flux Python indisponible');
+      }
+      while (true) {
+        $remaining=$deadline-hrtime(true);
+        if ($remaining<=0) throw new RuntimeException('Délai du client Python dépassé',125);
+        if (!$pipes) {
+          $status=proc_get_status($process);
+          if (!$status['running']) {
+            $finished=true;
+            return array($output,$status['exitcode']);
+          }
+          usleep(min(20000,(int)ceil($remaining/1000)));
+          continue;
+        }
+        $read=array_intersect_key($pipes,array(1=>true,2=>true));
+        $write=array_intersect_key($pipes,array(0=>true));
+        $except=null;
+        if (stream_select($read,$write,$except,0,min(200000,(int)ceil($remaining/1000)))===false)
+          throw new RuntimeException('Lecture des flux Python impossible');
+        if (isset($write[0])) {
+          $written=@fwrite($pipes[0],$input);
+          if ($written===false) throw new RuntimeException('Transmission de la requête Python impossible');
+          $input=substr($input,$written);
+          if ($input==='') { fclose($pipes[0]); unset($pipes[0]); }
+        }
+        foreach ($read as $index=>$pipe) {
+          $chunk=fread($pipe,8192);
+          if ($chunk===false) throw new RuntimeException('Lecture des flux Python impossible');
+          if ($index===1) {
+            if (strlen($output)+strlen($chunk)>$limit) throw new RuntimeException('Réponse Python trop volumineuse');
+            $output.=$chunk;
+          }
+          // Drain stderr to unblock Python without retaining or logging its contents.
+          if (feof($pipe)) { fclose($pipe); unset($pipes[$index]); }
+        }
+      }
+    } finally {
+      if (!$finished) proc_terminate($process,9);
+      foreach ($pipes as $pipe) fclose($pipe);
+      proc_close($process);
+    }
+  }
+
   private function callSectorRaw($action='status',$pin=null,$panelIdOverride=null,$options=array()) {
     $account=$this;
     if ($this->getConfiguration('sector_kind','panel')==='device') $account=self::byId(intval($this->getConfiguration('parent_panel',0)));
@@ -1828,15 +1895,17 @@ class sectoralarm extends eqLogic {
     if ($action==='discover' && !empty($options['include_raw'])) $payload['include_raw']=true;
     log::add($this->getConfiguration('sector_kind','panel')==='device' ? 'sectoralarm' : 'sectoralarm','debug','Appel API action='.$action.' équipement='.$this->getId());
     $python=dirname(__FILE__).'/../python/sector_client.py';
-    $process=proc_open(array('python3',$python),array(0=>array('pipe','r'),1=>array('pipe','w'),2=>array('pipe','w')),$pipes,null,null,array('bypass_shell'=>true));
-    if (!is_resource($process)) throw new Exception('Python indisponible');
-    fwrite($pipes[0],json_encode($payload)); fclose($pipes[0]); unset($payload);
     // Multiple per-source values for eleven devices may exceed the old
     // 16 KiB JSON limit. Keep a bound, but do not truncate valid discovery.
-    $result=stream_get_contents($pipes[1],$action==='camera_image' ? 8*1024*1024 : (!empty($options['include_raw']) ? 1400000 : 262144)); fclose($pipes[1]);
-    $stderr=stream_get_contents($pipes[2],4096); fclose($pipes[2]);
-    $exit=proc_close($process);
-    $data=json_decode($result,true);
+    $limit=$action==='camera_image' ? 8*1024*1024 : (!empty($options['include_raw']) ? 1400000 : 262144);
+    $timeout=$action==='camera_image' ? $payload['camera_budget'] : 300;
+    try {
+      list($result,$exit)=self::runPythonClient($python,json_encode($payload),$limit,$timeout);
+      $data=$exit===0 ? json_decode($result,true) : array('error'=>'Échec du client Python (code '.$exit.')');
+    } catch (RuntimeException $error) {
+      $data=array('error'=>$error->getMessage());
+      if ($error->getCode()===125) $data['diagnostic']=array('failure'=>'timeout');
+    }
     if (!is_array($data) || empty($data['ok'])) {
       $message=is_array($data) ? ($data['error'] ?? 'Erreur API') : 'Réponse Python invalide';
       if ($action==='camera_image') {

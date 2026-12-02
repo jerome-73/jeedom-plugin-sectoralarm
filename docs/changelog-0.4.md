@@ -2,6 +2,36 @@
 
 Historique des changements implémentés, regroupés par version et catégorie. Les versions expérimentales sont identifiées ; les préparations non livrées, résultats de tests et décisions figurent dans le journal global de développement (hors package).
 
+## 0.4.65
+
+### Correctifs
+
+- Centralisation du code de zoom de la galerie Desktop, toujours inclus dans la réponse de la modale.
+
+## 0.4.64
+
+### Correctifs
+
+- Lecture simultanée des sorties du client Python, délai maximal du processus et refus des réponses provenant d’un processus terminé en erreur.
+
+## 0.4.63
+
+### Correctifs
+
+- Vérification des associations et du stockage avant la suppression native d’une centrale, afin de préserver ses commandes et historiques si la suppression est refusée.
+
+## 0.4.62
+
+### Correctifs
+
+- Affichage de la version logicielle du plugin dans sa configuration Jeedom, à partir du manifeste installé.
+
+## 0.4.61
+
+### Correctifs
+
+- Limitation de la largeur des tuiles dans le panneau Mobile Sector Alarm et retour à la ligne des messages longs.
+
 ## 0.4.60
 
 ### Ajouts

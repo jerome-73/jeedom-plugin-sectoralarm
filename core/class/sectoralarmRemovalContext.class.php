@@ -8,6 +8,19 @@
  */
 final class sectoralarmRemovalContext {
   private static $preservePhotosByPanel = array();
+  private static $plans = array();
+
+  public static function setPlan($panel,$plan) {
+    self::$plans[spl_object_id($panel)]=$plan;
+  }
+
+  public static function getPlan($panel) {
+    return self::$plans[spl_object_id($panel)] ?? null;
+  }
+
+  public static function clearPlan($panel) {
+    unset(self::$plans[spl_object_id($panel)]);
+  }
 
   public static function setPreservePhotos($panelId) {
     self::$preservePhotosByPanel[intval($panelId)] = true;
