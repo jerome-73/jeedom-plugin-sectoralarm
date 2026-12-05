@@ -23,10 +23,10 @@ try {
     $result=$camera->retrieveCameraImage();
     if (!empty($result['capture_skipped'])) {
       $panel->checkAndUpdateCmd('state',$result['state'] ?? 'inconnu');
-      echo json_encode(array('status'=>'skipped','message'=>'Activation totale requise')); exit(0);
+      echo json_encode(array('status'=>'skipped','reason'=>'arming_required','message'=>'Activation totale requise')); exit(0);
     }
     echo json_encode(array('status'=>!empty($result['capture_accepted']) && empty($result['image_received'])?'accepted':'success','message'=>'')); exit(0);
   }
   sectoralarm::runCameraWorker(intval($argv[1] ?? 0));
 }
-catch (Throwable $e) { log::add('sectoralarm','error','[CAMERA] Worker : '.$e->getMessage()); if (isset($argv[2])) echo json_encode(array('status'=>$e->getCode()===125?'timeout':'error','message'=>substr($e->getMessage(),0,180))); exit(1); }
+catch (Throwable $e) { log::add('sectoralarm','error','[CAMERA] Worker : '.$e->getMessage()); if (isset($argv[2])) echo json_encode(array('status'=>$e->getCode()===125?'timeout':'error','message'=>substr($e->getMessage(),0,180)),JSON_INVALID_UTF8_SUBSTITUTE); exit(1); }

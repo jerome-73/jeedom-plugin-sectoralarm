@@ -597,7 +597,7 @@ class sectoralarm extends eqLogic {
             if ($status==='cancelled') $camera->checkAndUpdateCmd('camera_image_status','Capture annulée');
             elseif ($status==='skipped') {
               $camera->reportCameraCaptureSkipped($message);
-              if ($message==='Activation totale requise') $panel->cancelCameraRequests($namespace,$message);
+              if ($result['reason']==='arming_required') $panel->cancelCameraRequests($namespace,$message);
             } elseif (in_array($status,array('error','timeout'),true)) throw new Exception($message,$status==='timeout'?124:0);
           }
         } catch (Throwable $error) {
@@ -632,10 +632,16 @@ class sectoralarm extends eqLogic {
     $proc=proc_open(array('timeout','--signal=TERM','--kill-after=1s',strval(max(1,$remaining-1)).'s','php',$script,strval($panelId),strval($cameraId),strval($job['started']+sectoralarmCameraQueue::JOB_TIMEOUT_SECONDS)),array(3=>$api,0=>array('file','/dev/null','r'),1=>array('pipe','w'),2=>array('file','/dev/null','w')),$pipes);
     if (!is_resource($proc)) throw new Exception('Worker photo indisponible');
     stream_set_blocking($pipes[1],false); $out=''; $cancelled=false; $exit=-1;
+    $outputLimit=2048;
     try {
       do {
-        $out.=stream_get_contents($pipes[1]);
         $state=proc_get_status($proc);
+        // Keep one extra byte to detect overflow, then drain without retaining output.
+        $chunk=stream_get_contents($pipes[1],$out===null?8192:$outputLimit+1-strlen($out));
+        if ($out!==null) {
+          $out.=$chunk;
+          if (strlen($out)>$outputLimit) $out=null;
+        }
         if (!$state['running']) { $exit=$state['exitcode']; break; }
         $q=sectoralarmCameraQueue::positions($namespace);
         if (!$cancelled && !empty($q['active']['cancelled'])) {
@@ -643,13 +649,24 @@ class sectoralarm extends eqLogic {
         }
         usleep(100000);
       } while (true);
-      $out.=stream_get_contents($pipes[1]);
     } finally { fclose($pipes[1]); proc_close($proc); }
     if ($cancelled) return array('status'=>'cancelled','message'=>'Commande alarme prioritaire');
     if (in_array($exit,array(124,137),true)) return array('status'=>'timeout','message'=>'Timeout global : '.sectoralarmCameraQueue::JOB_TIMEOUT_SECONDS.' secondes maximum');
-    $r=json_decode(trim($out),true);
-    if (is_array($r) && isset($r['status'],$r['message'])) return $r;
-    return array('status'=>'error','message'=>'Réponse worker invalide (code '.$exit.')');
+    if ($out===null) return array('status'=>'error','message'=>'Réponse worker trop volumineuse');
+    $result=json_decode($out,true);
+    $status=$result['status'] ?? null;
+    $reason=$result['reason'] ?? null;
+    $message=$result['message'] ?? null;
+    $allowed=array(
+      0=>array('success','accepted','skipped','cancelled'),
+      1=>array('error','timeout'),
+    );
+    if (!in_array($status,$allowed[$exit] ?? array(),true) || !is_string($message)
+        || ($status==='skipped' ? $reason!=='arming_required' : $reason!==null)) {
+      return array('status'=>'error','message'=>'Réponse worker invalide (code '.$exit.')');
+    }
+    $message=preg_replace('/[\p{Cc}\p{Zl}\p{Zp}]+/u',' ',$message);
+    return array('status'=>$status,'message'=>$message,'reason'=>$reason);
   }
 
   public static function cron5() {
