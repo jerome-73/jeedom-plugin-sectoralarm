@@ -2,7 +2,7 @@
   "id": "sectoralarm",
   "name": "Sector Alarm",
   "description": "Sector Alarm : centrales, découverte, périphériques et commandes PIN (expérimental)",
-  "licence": "MIT",
+  "licence": "GPL-3.0-or-later",
   "author": "Community prototype",
   "require": "4.3",
   "category": "security",

@@ -1,0 +1,13 @@
+Sector Alarm pour Jeedom
+
+Les sources propres au plugin sont distribuées sous la licence publique
+générale GNU, version 3 ou toute version ultérieure publiée par la Free
+Software Foundation (identifiant SPDX GPL-3.0-or-later). Le texte de la
+version 3 est fourni dans LICENSE.
+
+Composant tiers
+
+La distribution Panzoom 4.6.2 embarquée dans
+desktop/js/vendor/panzoom.min.js est distribuée sous licence MIT.
+Sa notice de copyright et son texte de licence sont conservés dans
+desktop/js/vendor/panzoom.LICENSE.txt.
