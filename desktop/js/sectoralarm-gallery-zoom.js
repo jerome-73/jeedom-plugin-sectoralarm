@@ -1,4 +1,4 @@
-/* Zoom de la galerie Sector Alarm. Utilise @panzoom/panzoom (MIT) lorsque chargé localement.
+/* Zoom de la galerie Sector Alarm. Utilise le module de compatibilité fourni dans vendor/panzoom.min.js.
  * Aucune donnée photo ni aucun PIN ne sort du navigateur via ce module.
  */
 (function (root) {
