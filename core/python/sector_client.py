@@ -927,7 +927,8 @@ def main(args):
         if type(value) is not int or value!=3:
             return {'ok':True,'capture_skipped':True,'state':{1:'désarmée',2:'partielle',3:'armée'}.get(value,'inconnu') if type(value) is int else 'inconnu'}
         remaining=int(args.get('camera_budget',90))-(time.monotonic()-started)-5
-        if remaining<=0: raise SectorError('Budget de capture épuisé')
+        if remaining <= 0:
+            raise SectorError('Budget de capture épuisé', {'failure': 'timeout'})
         return camera_capture_request(panel_id, serial, token, timeout=min(80,remaining))
 
     if action in ('discover', 'device_refresh'):

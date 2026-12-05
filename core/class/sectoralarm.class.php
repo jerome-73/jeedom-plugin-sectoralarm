@@ -1903,7 +1903,8 @@ class sectoralarm extends eqLogic {
       if ($this->getConfiguration('sector_kind','panel')!=='device' || $this->getConfiguration('device_type','')!=='camera') throw new Exception('Action caméra non autorisée');
       $payload['serial_no']=$this->getConfiguration('serial_no','');
       $deadline=intval(getenv('SECTOR_CAMERA_DEADLINE'));
-      $payload['camera_budget']=$deadline>0?max(1,$deadline-time()):sectoralarmCameraQueue::JOB_TIMEOUT_SECONDS;
+      $payload['camera_budget']=$deadline>0?$deadline-time():sectoralarmCameraQueue::JOB_TIMEOUT_SECONDS;
+      if ($payload['camera_budget']<=0) throw new RuntimeException('Échéance de capture déjà dépassée',125);
     }
     if ($action==='device_refresh') {
       $payload['device_id']=$this->getConfiguration('device_id','');
