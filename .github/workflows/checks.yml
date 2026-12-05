@@ -65,3 +65,16 @@ jobs:
               raise SystemExit("Liens locaux invalides :\n" + "\n".join(missing))
           print("Liens locaux de la documentation valides")
           PY
+
+  python-bridge:
+    name: Pont PHP/Python
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tester le pont avec un client fictif
+        run: bash tests/bridge/run.sh
