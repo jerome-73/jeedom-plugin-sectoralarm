@@ -5,10 +5,14 @@ ajax::init();
 try {
   // Dashboard/mobile PIN actions are available to authenticated users with execution rights.
   // All plugin administration remains admin-only.
-  if (init('operation')==='pinAction') {
-    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') throw new Exception('Méthode HTTP interdite',405);
+  $postOperation=$_POST['operation'] ?? null;
+  if ($postOperation==='pinAction' || init('operation')==='pinAction') {
+    if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST' || $postOperation!=='pinAction')
+      throw new Exception('Opération PIN attendue dans le corps POST',405);
     if (!isConnect()) throw new Exception('Authentification requise',401);
-    $cmd=cmd::byId(intval(init('cmd_id')));
+    $cmdId=filter_var($_POST['cmd_id'] ?? null,FILTER_VALIDATE_INT,array('options'=>array('min_range'=>1)));
+    if ($cmdId===false) throw new Exception('Commande invalide');
+    $cmd=cmd::byId($cmdId);
     if (!is_object($cmd) || $cmd->getType()!=='action') throw new Exception('Commande invalide');
     $action=$cmd->getLogicalId();
     if (!in_array($action,array('arm','partial','disarm'),true)) throw new Exception('Action non autorisée');
@@ -18,7 +22,7 @@ try {
     if ($eq->hasStoredPinMode()) {
       $result=$eq->executeStoredPinAction($action);
     } else {
-      $pin=init('pin');
+      $pin=$_POST['pin'] ?? null;
       if (!is_string($pin) || !preg_match('/^[0-9]{4,10}$/D',$pin)) throw new Exception('PIN invalide');
       $result=$eq->callSector($action,$pin);
       unset($pin);
@@ -44,7 +48,6 @@ try {
   $operation=init('operation');
   $photoDeletionOperations=array('deleteCameraPhoto','clearCameraPhotos','clearPanelPhotos');
   $destructiveOperations=array_merge($photoDeletionOperations,array('delete'));
-  $postOperation=$_POST['operation'] ?? null;
   if (in_array($operation,$destructiveOperations,true) || in_array($postOperation,$destructiveOperations,true)) {
     if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST' || $postOperation!==$operation)
       throw new Exception('Opération de suppression attendue dans le corps POST',405);
