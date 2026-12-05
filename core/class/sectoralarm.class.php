@@ -405,13 +405,9 @@ class sectoralarm extends eqLogic {
     try {
       $data=$this->callSector('camera_image');
       if (!empty($data['capture_skipped'])) return $data;
-      if (!empty($data['diagnostic']) && is_array($data['diagnostic'])) {
-        $diag=$data['diagnostic'];
-        $safe=array();
-        foreach (array('trace','method','endpoint','http_status','duration_ms','content_type','response_bytes','response_shape','json_fields','image_received') as $key) {
-          if (array_key_exists($key,$diag)) $safe[$key]=$diag[$key];
-        }
-        log::add('sectoralarm','info','[CAMERA] CAMERA-CAPTURE équipement Jeedom '.$this->getId().' : '.json_encode($safe,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
+      $diagnostic=self::validatedCameraDiagnostic($data['diagnostic'] ?? null);
+      if ($diagnostic) {
+        log::add('sectoralarm','info','[CAMERA] CAMERA-CAPTURE équipement Jeedom '.$this->getId().' : '.json_encode($diagnostic,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
       }
       if (!isset($data['image_base64']) && !empty($data['capture_accepted'])) {
         $this->checkAndUpdateCmd('camera_image_status','Demande acceptée : image absente de la réponse');
@@ -1866,6 +1862,37 @@ class sectoralarm extends eqLogic {
     }
   }
 
+  /** Keep only typed protocol metadata and locally defined diagnostic categories. */
+  private static function validatedCameraDiagnostic($diagnostic) {
+    if (!is_array($diagnostic)) return array();
+
+    $safe=array();
+    $trace=$diagnostic['trace'] ?? null;
+    if (is_string($trace) && preg_match('/^[a-f0-9]{8}$/D',$trace)) $safe['trace']=$trace;
+    $status=$diagnostic['http_status'] ?? null;
+    if (is_int($status) && $status>=100 && $status<=599) $safe['http_status']=$status;
+
+    foreach (array('duration_ms','body_sample_bytes','content_length','response_bytes') as $key) {
+      $value=$diagnostic[$key] ?? null;
+      if (is_int($value) && $value>=0) $safe[$key]=$value;
+    }
+    $categories=array(
+      'method'=>array('GET','POST'),
+      'endpoint'=>array('/api/Panel/TakePicture'),
+      'content_type'=>array('application/json','application/problem+json','application/octet-stream',
+        'image/jpeg','image/png','text/plain','text/html','non précisé'),
+      'response_shape'=>array('object','array','scalar','invalid_json_or_truncated','non_json','empty','image_binary'),
+      'failure'=>array('timeout','network'),
+    );
+    foreach ($categories as $key=>$allowed) {
+      $value=$diagnostic[$key] ?? null;
+      if (in_array($value,$allowed,true)) $safe[$key]=$value;
+    }
+    if (isset($diagnostic['content_type']) && !isset($safe['content_type'])) $safe['content_type']='autre';
+    if (is_bool($diagnostic['image_received'] ?? null)) $safe['image_received']=$diagnostic['image_received'];
+    return $safe;
+  }
+
   private function callSectorRaw($action='status',$pin=null,$panelIdOverride=null,$options=array()) {
     $account=$this;
     if ($this->getConfiguration('sector_kind','panel')==='device') $account=self::byId(intval($this->getConfiguration('parent_panel',0)));
@@ -1911,12 +1938,7 @@ class sectoralarm extends eqLogic {
       if ($action==='camera_image') {
         // Always log at ERROR: warning/debug messages may be filtered by Jeedom.
         // Do not leak URLs with query parameters, request bodies, panel IDs or serials.
-        $safe=array();
-        if (isset($data['diagnostic']) && is_array($data['diagnostic'])) {
-          foreach (array('trace','method','endpoint','http_status','duration_ms','content_type','body_sample_bytes','content_length','server_request_id','failure','response_shape','json_fields') as $key) {
-            if (array_key_exists($key,$data['diagnostic'])) $safe[$key]=$data['diagnostic'][$key];
-          }
-        }
+        $safe=self::validatedCameraDiagnostic($data['diagnostic'] ?? null);
         if (count($safe)) {
           log::add('sectoralarm','error','[CAMERA] CAMERA-DIAG équipement Jeedom '.$this->getId().' : '.json_encode($safe,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));
         } else {
