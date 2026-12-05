@@ -1,4 +1,4 @@
-/* Zoom de la galerie Sector Alarm. Utilise le module de compatibilité fourni dans vendor/panzoom.min.js.
+/* Zoom de la galerie Sector Alarm. Utilise Panzoom 4.6.2, fourni dans vendor/panzoom.min.js.
  * Aucune donnée photo ni aucun PIN ne sort du navigateur via ce module.
  */
 (function (root) {
@@ -15,10 +15,28 @@
     var zoom = root.Panzoom(photo, {
       minScale: 1,
       maxScale: 2,
-      step: 0.15,
+      step: 0.42,
       panOnlyWhenZoomed: true,
-      contain: 'outside',
-      touchAction: 'none'
+      noBind: true,
+      cursor: '',
+      touchAction: 'none',
+      // Les événements restent limités à cette modale.
+      handleStartEvent: function () {},
+      setTransform: function (image, transform) {
+        var scale = transform.scale;
+        var width = stage.clientWidth, height = stage.clientHeight;
+        // Panzoom mesure le cadre CSS. Utiliser les dimensions de la photo
+        // ajustée dans ce cadre pour limiter le déplacement réellement visible.
+        var ratio = Math.min(width / (image.naturalWidth || width || 1),
+          height / (image.naturalHeight || height || 1));
+        var fittedWidth = image.naturalWidth ? image.naturalWidth * ratio : width;
+        var fittedHeight = image.naturalHeight ? image.naturalHeight * ratio : height;
+        var maxX = Math.max(0, (fittedWidth * scale - width) / (2 * scale));
+        var maxY = Math.max(0, (fittedHeight * scale - height) / (2 * scale));
+        var x = Math.max(-maxX, Math.min(maxX, transform.x));
+        var y = Math.max(-maxY, Math.min(maxY, transform.y));
+        image.style.transform = 'scale(' + scale + ') translate(' + x + 'px, ' + y + 'px)';
+      }
     });
     var scaleOutput = gallery.querySelector('.sa-zoom-value');
     function currentScale() { return zoom.getScale(); }
@@ -30,11 +48,9 @@
       zoom.reset({ animate: false });
       displayScale();
     }
-    stage.addEventListener('panzoomchange', displayScale);
+    photo.addEventListener('panzoomchange', displayScale);
     stage.addEventListener('wheel', function (ev) {
-      // Molette seule, sans maintenir un bouton. Le preventDefault natif de Panzoom
-      // empêche le scroll de la page uniquement lorsque le pointeur est sur la photo.
-      ev.preventDefault();
+      // Panzoom bloque le défilement pendant le zoom sur la photo.
       zoom.zoomWithWheel(ev);
     }, { passive: false });
 
@@ -43,8 +59,8 @@
       var inButton = controls.querySelector('.sa-zoom-in');
       var outButton = controls.querySelector('.sa-zoom-out');
       var resetButton = controls.querySelector('.sa-zoom-reset');
-      if (inButton) inButton.addEventListener('click', function () { zoom.zoomIn(); });
-      if (outButton) outButton.addEventListener('click', function () { zoom.zoomOut(); });
+      if (inButton) inButton.addEventListener('click', function () { zoom.zoom(currentScale() + 0.15); });
+      if (outButton) outButton.addEventListener('click', function () { zoom.zoom(currentScale() - 0.15); });
       if (resetButton) resetButton.addEventListener('click', resetZoom);
     }
 
@@ -55,14 +71,14 @@
     }, true);
 
     // Navigation par glissement à 1× uniquement. À 2×, les événements sont
-    // laissés au moteur de zoom pour permettre le déplacement souris/tactile.
-    // Ne jamais intercepter en phase capture : cela empêcherait l'image de
-    // recevoir les Pointer Events et désactiverait le glisser-déplacer.
+    // transmis au moteur de zoom pour le déplacement souris/tactile.
     var swipe = null;
     var activePointers = new Set();
     stage.addEventListener('pointerdown', function(ev) {
       if (ev.pointerType === 'mouse' && ev.button !== 0) return;
       activePointers.add(ev.pointerId);
+      stage.setPointerCapture(ev.pointerId);
+      zoom.handleDown(ev);
       if (activePointers.size > 1 || currentScale() > 1.01) {
         swipe = null;
         return;
@@ -70,11 +86,13 @@
       swipe = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
     });
     stage.addEventListener('pointermove', function(ev) {
+      if (!activePointers.has(ev.pointerId)) return;
+      zoom.handleMove(ev);
       if (swipe && swipe.id === ev.pointerId && currentScale() > 1.01) swipe = null;
     });
     function clearSwipe(ev) {
-      activePointers.delete(ev.pointerId);
-      if (activePointers.size === 0 && !swipe) return;
+      if (!activePointers.delete(ev.pointerId)) return;
+      zoom.handleUp(ev);
       if (!swipe || swipe.id !== ev.pointerId) return;
       var dx = ev.clientX - swipe.x;
       var dy = ev.clientY - swipe.y;
@@ -93,7 +111,13 @@
       resetZoom();
     }
     stage.addEventListener('pointerup', clearSwipe);
-    stage.addEventListener('pointercancel', function(ev) { activePointers.delete(ev.pointerId); swipe=null; });
+    function cancelSwipe(ev) {
+      if (!activePointers.has(ev.pointerId)) return;
+      swipe = null;
+      clearSwipe(ev);
+    }
+    stage.addEventListener('pointercancel', cancelSwipe);
+    stage.addEventListener('lostpointercapture', cancelSwipe);
     // Mise à jour du compteur aussi pour les clics des flèches/miniatures.
     var position = gallery.querySelector('.sa-position');
     function refreshPosition() {
@@ -112,8 +136,6 @@
       else zoom.zoom(2, { animate: true });
     });
 
-    // En cas d'ouverture de la même modale à nouveau, un autre noeud DOM est
-    // initialisé. Le GC nettoie ses écouteurs lorsque Jeedom ferme la modale.
     displayScale();
   };
 })(window);

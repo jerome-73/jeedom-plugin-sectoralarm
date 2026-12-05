@@ -12,4 +12,9 @@ Le manifeste de la version 0.5.0 déclare Jeedom 4.3 comme minimum. Les composan
 
 ## Zoom de la galerie Desktop
 
-La modale charge le fichier embarqué `desktop/js/vendor/panzoom.min.js`. Son en-tête le présente comme un module de compatibilité propre au plugin. Le chargement de la galerie utilise la copie livrée avec le plugin. La provenance du code et les mentions de licence restent à confirmer avant une distribution publique.
+La modale charge la distribution UMD de [Panzoom 4.6.2](https://github.com/timmywil/panzoom/releases/tag/4.6.2), extraite du [paquet npm officiel](https://registry.npmjs.org/@panzoom/panzoom/-/panzoom-4.6.2.tgz). Son intégrité SHA-512 a été vérifiée contre les métadonnées npm avant extraction.
+
+- Fichier livré `desktop/js/vendor/panzoom.min.js`, SHA-256 `3ce354ef7b493efb62a4d4acaaf86fa2d6027eb629857a4e144041de1a112c1e`.
+- Licence MIT livrée dans `desktop/js/vendor/panzoom.LICENSE.txt`.
+
+La galerie charge le fichier embarqué. Aucun CDN ni gestionnaire de paquets JavaScript n’est nécessaire sur l’instance Jeedom.
