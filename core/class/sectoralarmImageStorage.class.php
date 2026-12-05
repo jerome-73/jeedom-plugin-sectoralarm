@@ -28,14 +28,15 @@ class sectoralarmImageStorage {
     if (!$jpeg && !$png) throw new Exception('Seules les images JPEG et PNG sont acceptées');
     $extension=$jpeg?'jpg':'png';
     $root=self::root();
-    $dataRoot=dirname($root,2); // .../data/sectoralarm
-    $dataParent=dirname($dataRoot); // .../data
-    self::safeDirectory($dataParent);
-    self::safeDirectory($dataRoot);
-    self::safeDirectory(dirname($root));
+    $pluginData=dirname($root); // .../data/sectoralarm
+    $jeedomData=dirname($pluginData); // .../data
+    if (is_link($jeedomData) || !is_dir($jeedomData)) {
+      throw new Exception('Répertoire de données Jeedom invalide');
+    }
+    self::safeDirectory($pluginData);
     self::safeDirectory($root);
     // Apache is commonly used by Jeedom. Deny web reads; no direct image URL.
-    foreach (array($dataRoot,$root) as $protected) {
+    foreach (array($pluginData,$root) as $protected) {
       $deny=$protected.'/.htaccess';
       if (!file_exists($deny)) @file_put_contents($deny,"Require all denied\nDeny from all\n",LOCK_EX);
     }

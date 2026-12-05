@@ -42,6 +42,14 @@ try {
   }
   if (!isConnect('admin')) throw new Exception('Accès administrateur requis',401);
   $operation=init('operation');
+  $photoDeletionOperations=array('deleteCameraPhoto','clearCameraPhotos','clearPanelPhotos');
+  $destructiveOperations=array_merge($photoDeletionOperations,array('delete'));
+  $postOperation=$_POST['operation'] ?? null;
+  if (in_array($operation,$destructiveOperations,true) || in_array($postOperation,$destructiveOperations,true)) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST' || $postOperation!==$operation)
+      throw new Exception('Opération de suppression attendue dans le corps POST',405);
+    $operation=$postOperation;
+  }
   if ($operation==='cameraQueueStatus') {
     if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST') throw new Exception('Méthode HTTP interdite',405);
     $panel=sectoralarm::byId(intval(init('id')));
@@ -164,10 +172,11 @@ try {
     ajax::success(array('id'=>$eq->getId(),'authenticationValidated'=>intval($eq->getConfiguration('sector_auth_validated',0))===1,
       'authenticationError'=>$authenticationError)); return;
   }
-  if (in_array($operation,array('deleteCameraPhoto','clearCameraPhotos','clearPanelPhotos'),true)) {
-    if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST') throw new Exception('Méthode HTTP interdite',405);
-    if (strval(init('confirm'))!=='DELETE') throw new Exception('Confirmation de suppression manquante');
-    $eq=sectoralarm::byId(intval(init('id')));
+  if (in_array($operation,$photoDeletionOperations,true)) {
+    if (($_POST['confirm'] ?? null)!=='DELETE') throw new Exception('Confirmation de suppression manquante');
+    $id=filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,array('options'=>array('min_range'=>1)));
+    if ($id===false) throw new Exception('Équipement invalide');
+    $eq=sectoralarm::byId($id);
     if (!is_object($eq) || $eq->getEqType_name()!=='sectoralarm') throw new Exception('Équipement invalide');
     if ($operation==='clearPanelPhotos') {
       ajax::success($eq->deleteAllPanelCameraPhotos()); return;
@@ -175,8 +184,8 @@ try {
     if ($operation==='clearCameraPhotos') {
       ajax::success($eq->deleteCameraPhotos()); return;
     }
-    $filename=strval(init('filename'));
-    if (!preg_match('/^\d{8}_\d{6}_(?:\d{6}_)?[a-f0-9]{24}\.(jpg|png)$/D',$filename))
+    $filename=$_POST['filename'] ?? null;
+    if (!is_string($filename) || !preg_match('/^\d{8}_\d{6}_(?:\d{6}_)?[a-f0-9]{24}\.(jpg|png)$/D',$filename))
       throw new Exception('Nom de photo invalide');
     ajax::success($eq->deleteCameraPhotos($filename)); return;
   }
@@ -494,15 +503,16 @@ try {
     ajax::success(array('path'=>$eq->getLocalPhotoArchivePath(),'photo_count'=>$eq->getLocalPhotoArchiveCount())); return;
   }
   if ($operation==='delete') {
-    if (($_SERVER['REQUEST_METHOD'] ?? '')!=='POST') throw new Exception('Méthode HTTP interdite',405);
-    $eq=sectoralarm::byId(intval(init('id')));
+    $id=filter_var($_POST['id'] ?? null,FILTER_VALIDATE_INT,array('options'=>array('min_range'=>1)));
+    if ($id===false) throw new Exception('Centrale introuvable');
+    $eq=sectoralarm::byId($id);
     if (!is_object($eq) || $eq->getEqType_name()!=='sectoralarm'
         || $eq->getConfiguration('sector_kind','panel')!=='panel') throw new Exception('Centrale introuvable');
     // A distinct, explicit confirmation is required for each destructive choice.
     // Core Jeedom removal outside this route retains the historical full purge.
-    $photoPolicy=strval(init('photo_policy'));
+    $photoPolicy=$_POST['photo_policy'] ?? null;
     if (!in_array($photoPolicy,array('keep','delete'),true)
-        || strval(init('confirm'))!=='DELETE_PANEL')
+        || ($_POST['confirm'] ?? null)!=='DELETE_PANEL')
       throw new Exception('Choix de suppression et confirmation explicite requis');
     // preRemove() protects cross-installation ownership and removes the children.
     // Re-evaluate on the server: the archive can change after the dialog is shown.

@@ -989,7 +989,15 @@ if __name__=='__main__':
     try:
         data=json.loads(sys.stdin.read(32768))
         print(json.dumps(main(data),ensure_ascii=False))
-    except (SectorError,ValueError,KeyError,TypeError) as e:
-        print(json.dumps(dict({'ok':False,'error':str(e)[:180]}, **({'diagnostic':e.diagnostic} if isinstance(e, SectorError) and e.diagnostic else {})),ensure_ascii=False))
+    except SectorError as error:
+        response = {'ok': False, 'error': str(error)[:180]}
+        if error.diagnostic:
+            response['diagnostic'] = error.diagnostic
+        print(json.dumps(response, ensure_ascii=False))
+    except (ValueError, KeyError, TypeError):
+        print(json.dumps({
+            'ok': False,
+            'error': 'Données invalides ou inattendues dans le client Sector',
+        }, ensure_ascii=False))
     except Exception:
         print(json.dumps({'ok':False,'error':'Erreur inattendue du client Sector'},ensure_ascii=False))

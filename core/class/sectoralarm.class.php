@@ -270,7 +270,7 @@ class sectoralarm extends eqLogic {
   }
 
   /** Validated photo namespace/serial from this equipment, with uniqueness checks. */
-  private function validatedCameraDeleteScope() {
+  public function validatedCameraPhotoScope() {
     if ($this->getEqType_name()!=='sectoralarm'
         || $this->getConfiguration('sector_kind','panel')!=='device'
         || $this->getConfiguration('device_type','')!=='camera') throw new Exception('Caméra invalide');
@@ -296,13 +296,13 @@ class sectoralarm extends eqLogic {
   }
   /** Export only this camera's local photos, using exactly the same safety scope as deletion. */
   public function buildCameraPhotoExport() {
-    list($namespace,$serial)=$this->validatedCameraDeleteScope();
+    list($namespace,$serial)=$this->validatedCameraPhotoScope();
     return sectoralarmImageStorage::buildCameraPhotoZip($namespace,$serial);
   }
 
   /** Archive-only deletion; never removes Jeedom equipment or photos from Sector Alarm. */
   public function deleteCameraPhotos($filename=null) {
-    list($namespace,$serial)=$this->validatedCameraDeleteScope();
+    list($namespace,$serial)=$this->validatedCameraPhotoScope();
     $deleted=sectoralarmImageStorage::deleteImages($namespace,$serial,$filename);
     $this->restoreCameraArchiveState();
     log::add('sectoralarm','info','[CAMERA] Suppression locale caméra Jeedom '.$this->getId()

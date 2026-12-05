@@ -6,7 +6,7 @@ header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
 try {
   $eq=sectoralarmPhotoCamera();
-  list($namespace,$serial)=sectoralarmPhotoScope($eq);
+  list($namespace,$serial)=$eq->validatedCameraPhotoScope();
   $files=sectoralarmImageStorage::listImages($namespace,$serial);
 } catch (Throwable $e) { http_response_code(404); exit; }
 function galleryEscape($str) { return htmlspecialchars(strval($str),ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }

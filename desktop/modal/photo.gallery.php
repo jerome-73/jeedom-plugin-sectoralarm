@@ -3,7 +3,7 @@
 require_once dirname(__FILE__).'/../../core/php/camera_access.php';
 try {
   $eq=sectoralarmPhotoCamera();
-  list($namespace,$serial)=sectoralarmPhotoScope($eq);
+  list($namespace,$serial)=$eq->validatedCameraPhotoScope();
   $files=sectoralarmImageStorage::listImages($namespace,$serial);
 } catch (Throwable $e) {
   echo '<div class="alert alert-warning">Galerie photo indisponible ou accès refusé.</div>';

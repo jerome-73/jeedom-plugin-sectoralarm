@@ -15,18 +15,3 @@ function sectoralarmPhotoCamera() {
       || (!isConnect('admin') && !$eq->hasRight('r'))) { http_response_code(403); exit; }
   return $eq;
 }
-function sectoralarmPhotoScope($eq) {
-  $parent=sectoralarm::byId(intval($eq->getConfiguration('parent_panel',0)));
-  if (!is_object($parent) || $parent->getEqType_name()!=='sectoralarm'
-      || $parent->getConfiguration('sector_kind','panel')!=='panel'
-      || strval($parent->getConfiguration('panel_id',''))!==strval($eq->getConfiguration('panel_id','')))
-    throw new Exception('Association centrale invalide');
-  $namespace=strval($parent->getConfiguration('storage_namespace',''));
-  foreach ((array)sectoralarm::byType('sectoralarm') as $other) {
-    if (!is_object($other) || intval($other->getId())===intval($parent->getId())
-        || $other->getConfiguration('sector_kind','panel')!=='panel') continue;
-    if ($namespace===strval($other->getConfiguration('storage_namespace','')))
-      throw new Exception('Identifiant de stockage partagé entre centrales');
-  }
-  return array($namespace,strval($eq->getConfiguration('serial_no','')));
-}

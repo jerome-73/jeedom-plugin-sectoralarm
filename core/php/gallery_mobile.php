@@ -7,7 +7,7 @@ header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'");
 try {
   $eq=sectoralarmPhotoCamera();
-  list($namespace,$serial)=sectoralarmPhotoScope($eq);
+  list($namespace,$serial)=$eq->validatedCameraPhotoScope();
   $files=sectoralarmImageStorage::listImages($namespace,$serial);
 } catch (Throwable $e) { http_response_code(403); exit('Accès aux photographies indisponible'); }
 $eqId=intval($eq->getId());
