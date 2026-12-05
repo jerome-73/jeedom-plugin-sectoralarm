@@ -1,0 +1,67 @@
+name: Vérifications du plugin
+
+"on":
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Syntaxes et documentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Vérifier les fichiers PHP et JavaScript
+        run: |
+          git ls-files -z -- '*.php' | xargs -0 -r -n1 php -l
+          git ls-files -z -- '*.js' | xargs -0 -r -n1 node --check
+
+      - name: Vérifier les fichiers Python et le manifeste Jeedom
+        run: |
+          git ls-files -z -- '*.py' | xargs -0 -r python3 -c '
+          import ast
+          import sys
+          from pathlib import Path
+
+          for name in sys.argv[1:]:
+              ast.parse(Path(name).read_bytes(), filename=name)
+              print(f"Syntaxe Python valide : {name}")
+          '
+          python3 -m json.tool plugin_info/info.json > /dev/null
+
+      - name: Vérifier les liens locaux de la documentation
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+
+          root = Path.cwd()
+          documents = ("README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md")
+          missing = []
+          for name in documents:
+              document = root / name
+              text = document.read_text(encoding="utf-8")
+              for link in re.findall(r"\[[^\]\n]*\]\(([^)\s]+)\)", text):
+                  url = urlsplit(link)
+                  if url.scheme or url.netloc or not url.path:
+                      continue
+                  target = (document.parent / unquote(url.path)).resolve()
+                  if not target.is_relative_to(root) or not target.exists():
+                      missing.append(f"{name} : {link}")
+          if missing:
+              raise SystemExit("Liens locaux invalides :\n" + "\n".join(missing))
+          print("Liens locaux de la documentation valides")
+          PY
