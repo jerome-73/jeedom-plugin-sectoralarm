@@ -2157,6 +2157,107 @@ class sectoralarm extends eqLogic {
 }
 class sectoralarmCmd extends cmd {
   /**
+   * Translate only known default labels and values at widget-render time.
+   * The command names, cached values, histories and user customizations stay
+   * untouched. Unknown API values pass through exactly as received.
+   */
+  private function widgetDefaultName($eq) {
+    if (!is_object($eq) || $eq->getEqType_name()!=='sectoralarm'
+        || strval($this->getDisplay('icon'))!=='') return '';
+    $kind=$eq->getConfiguration('sector_kind','panel');
+    $id=strval($this->getLogicalId());
+    $labels=array();
+    if ($kind==='panel') {
+      $labels=array(
+        'arm'=>'Armement total','partial'=>'Armement partiel','disarm'=>'Désarmement',
+        'state'=>'Etat','online'=>'En ligne','error'=>'Erreur','refresh'=>'Rafraîchir'
+      );
+    } elseif ($kind==='device') {
+      $labels=array(
+        'refresh'=>'Rafraîchir','serial_no'=>'Numéro de série',
+        'sector_name'=>'Nom Sector Alarm','state'=>'État','online'=>'En ligne',
+        'connection_status'=>'Connexion','supervision_alarm'=>'Défaut de supervision',
+        'device_active'=>'Caméra active (API)','device_bypass'=>'Caméra exclue (API)',
+        'temperature'=>'Température','humidity'=>'Humidité','battery_low'=>'Batterie faible',
+        'water_leak'=>'Fuite d’eau détectée','contact_status'=>'État contact',
+        'smoke_status'=>'État fumée','last_seen'=>'Dernière communication',
+        'open'=>'Ouverture','motion'=>'Mouvement','smoke'=>'Fumée détectée',
+        'tamper'=>'Sabotage','image'=>'Image (référence)',
+        'camera_image_status'=>'Statut image','camera_image_file'=>'Dernière image (fichier)',
+        'camera_image_date'=>'Dernière capture reçue','camera_image_count'=>'Images archivées',
+        'camera_image_get'=>'Prendre une photo',
+        'camera_images_clear'=>'Effacer les photos archivées'
+      );
+    }
+    $source=strval($labels[$id] ?? '');
+    return ($source!=='' && strval($this->getName())===$source) ? $source : '';
+  }
+  private function widgetValueSources($eq) {
+    if (!is_object($eq) || $eq->getEqType_name()!=='sectoralarm') return array();
+    $kind=$eq->getConfiguration('sector_kind','panel');
+    $id=strval($this->getLogicalId());
+    if ($id==='connection_status') {
+      return array(
+        'En ligne'=>'En ligne','Hors ligne'=>'Hors ligne','Inconnu'=>'Inconnu',
+        'En ligne (estimé)'=>'En ligne (estimé)',
+        'Potentiellement en ligne (estimé)'=>'Potentiellement en ligne (estimé)',
+        'Hors ligne (estimation non confirmée)'=>'Hors ligne (estimation non confirmée)',
+        'Présent dans l’API (radio non confirmée)'=>'Présent dans l’API (radio non confirmée)'
+      );
+    }
+    if ($kind==='panel' && $id==='state') {
+      return array(
+        'armée'=>'armée','désarmée'=>'désarmée','partielle'=>'partielle',
+        'inconnu'=>'inconnu','En ligne'=>'En ligne','Hors ligne'=>'Hors ligne',
+        'en ligne'=>'En ligne','hors ligne'=>'Hors ligne'
+      );
+    }
+    if ($kind==='device' && $id==='contact_status') {
+      return array('Ouvert'=>'Ouvert','Fermé'=>'Fermé');
+    }
+    if ($kind==='device' && $id==='smoke_status') {
+      return array('Fumée détectée'=>'Fumée détectée','Pas de fumée détectée'=>'Pas de fumée détectée');
+    }
+    if ($id==='online' && $this->getSubType()==='binary') {
+      return array('1'=>'En ligne','0'=>'Hors ligne');
+    }
+    if ($kind==='panel' && $id==='error') {
+      $sources=array();
+      foreach (array(400,401,403) as $code) $sources['Compte ou mot de passe refusé (HTTP '.$code.')']='Compte ou mot de passe refusé (HTTP '.$code.')';
+      foreach (array(
+        'Session expirée (HTTP 401)','Accès refusé (HTTP 403)','Requête refusée (HTTP 400)',
+        'Fonction indisponible (HTTP 404)','Délai dépassé (HTTP 408)',
+        'Action impossible (HTTP 409)','Service verrouillé (HTTP 423)',
+        'Trop de tentatives (HTTP 429)','Service indisponible (HTTP 500)',
+        'Service indisponible (HTTP 502)','Service indisponible (HTTP 503)',
+        'Service indisponible (HTTP 504)','Erreur Sector Alarm (HTTP 501)'
+      ) as $source) $sources[$source]=$source;
+      return $sources;
+    }
+    return array();
+  }
+  private function localizeWidgetDisplay($widget,$eq,$version) {
+    if (!is_array($widget) || !isset($widget['template']) || !is_object($eq)
+        || $eq->getEqType_name()!=='sectoralarm'
+        || !in_array($version,array('dashboard','mobile'),true)) return $widget;
+    $path='plugins/sectoralarm/core/class/sectoralarm.class.php';
+    $name=$this->widgetDefaultName($eq);
+    if ($name!=='') {
+      $translated=translate::exec('{{'.$name.'}}',$path);
+      $escaped=htmlspecialchars($translated,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
+      $widget['template']=str_replace(array('#name_display#','#name#'),array($escaped,$escaped),$widget['template']);
+    }
+    $sources=$this->widgetValueSources($eq);
+    if (count($sources)===0) return $widget;
+    $labels=array();
+    foreach ($sources as $raw=>$source) $labels[strval($raw)]=translate::exec('{{'.$source.'}}',$path);
+    $encoded=json_encode($labels,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT);
+    if (!is_string($encoded)) return $widget;
+    $id=intval($this->getId());
+    $widget['template'].='<script>(function(){var id='.$id.',labels='.$encoded.';if(!window.jeedom||!jeedom.cmd||typeof jeedom.cmd.addUpdateFunction!==\'function\')return;jeedom.cmd.addUpdateFunction(id,function(options){var raw=options&&options.value!==undefined?String(options.value):String((options||{}).display_value||\'\');if(!Object.prototype.hasOwnProperty.call(labels,raw))return;var root=document.querySelector(\'.cmd[data-cmd_id="\'+id+\'"]\');var target=root&&(root.querySelector(\'.value\')||root.querySelector(\'.state\'));if(target)target.textContent=labels[raw];});jeedom.cmd.refreshValue([{cmd_id:id,value:\'#value#\',display_value:\'#state#\',valueDate:\'#valueDate#\',collectDate:\'#collectDate#\',alertLevel:\'#alertLevel#\',unit:\'#unite#\'}]);})();</script>';
+    return $widget;
+  }
+  /**
    * Keep Jeedom's native cmd::toHtml() untouched. On some updated equipment,
    * the stored command template may be reset or stale; explicitly resolve
    * our PIN widget for the three protected actions when rendering the tile.
@@ -2173,6 +2274,7 @@ class sectoralarmCmd extends cmd {
         $path=dirname(__FILE__).'/../template/'.$version.'/cmd.info.string.photo.html';
         if (is_file($path)) {
           $template=file_get_contents($path);
+          $template=translate::exec($template,'plugins/sectoralarm/core/template/'.$version.'/cmd.info.string.photo.html');
           if ($_clean) $template=$this->cleanWidgetCode($template);
           return array('template'=>$template,'isCoreWidget'=>false,
                        'widgetName'=>'sectoralarm::cmd.info.string.photo.html');
@@ -2193,21 +2295,25 @@ class sectoralarmCmd extends cmd {
           if (is_array($widget) && isset($widget['template'])) {
             $widget['template'].='\n<style>.cmd[data-cmd_id="'.intval($this->getId()).'"] a.action, .cmd[data-cmd_id="'.intval($this->getId()).'"] button.action { color: var(--txt-color, #bfbfbf) !important; text-decoration: none !important; }</style>';
           }
-          return $widget;
+          return $this->localizeWidgetDisplay($widget,$eq,$version);
         }
         $path=dirname(__FILE__).'/../template/'.$version.'/cmd.action.other.pin.html';
         if (is_file($path)) {
           $template=file_get_contents($path);
-          if ($_clean) $template=$this->cleanWidgetCode($template);
-          return array('template'=>$template,'isCoreWidget'=>false,
-                       'widgetName'=>'sectoralarm::cmd.action.other.pin.html');
+          $template=translate::exec($template,'plugins/sectoralarm/core/template/'.$version.'/cmd.action.other.pin.html');
+          $widget=array('template'=>$template,'isCoreWidget'=>false,
+                        'widgetName'=>'sectoralarm::cmd.action.other.pin.html');
+          $widget=$this->localizeWidgetDisplay($widget,$eq,$version);
+          if ($_clean) $widget['template']=$this->cleanWidgetCode($widget['template']);
+          return $widget;
         }
         log::add('sectoralarm','error','Template PIN introuvable pour version '.$version);
         // Do not fall back to an unprotected standard action button.
         return array('template'=>'','isCoreWidget'=>false);
       }
     }
-    return parent::getWidgetTemplateCode($_version,$_clean,$_widgetName);
+    $widget=parent::getWidgetTemplateCode($_version,$_clean,$_widgetName);
+    return $this->localizeWidgetDisplay($widget,$this->getEqLogic(),$version);
   }
   public function execute($_options=array()) {
     $eq=$this->getEqLogic(); $action=$this->getLogicalId();

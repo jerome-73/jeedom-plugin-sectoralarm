@@ -1,6 +1,6 @@
 <?php
 require_once dirname(__FILE__) . '/../../../../core/php/core.inc.php';
-if (!isConnect('admin')) throw new Exception('Accès administrateur requis');
+if (!isConnect('admin')) throw new Exception('{{Accès administrateur requis}}');
 $all=eqLogic::byType('sectoralarm'); $panels=array();$children=array();
 foreach ($all as $e) {if ($e->getConfiguration('sector_kind','panel')==='device') $children[$e->getConfiguration('parent_panel','')][]=$e;else $panels[]=$e;}
 function saEsc($s){return htmlspecialchars(strval($s),ENT_QUOTES,'UTF-8');}
@@ -24,31 +24,31 @@ foreach ($saObjectTree as $saObject) {
 ?>
 <div class="row row-overflow" id="sectorRoot">
 <div class="col-xs-12" id="sectorHome">
-<h3><i class="fas fa-cog"></i> Gestion</h3>
+<h3><i class="fas fa-cog"></i> {{Gestion}}</h3>
 <div class="sector-toolbar">
-<a class="sector-tool" id="bt_addSector"><i class="fas fa-plus-circle text-success" aria-hidden="true"></i><span>Ajouter</span></a>
-<a class="sector-tool" href="index.php?v=d&p=plugin&id=sectoralarm"><i class="fas fa-wrench"></i><span>Configuration</span></a>
-<a class="sector-tool" id="bt_discoverSector"><i class="fas fa-search"></i><span>Découverte</span></a>
-<a class="sector-tool" id="bt_healthSector"><i class="fas fa-medkit"></i><span>Santé</span></a>
+<a class="sector-tool" id="bt_addSector"><i class="fas fa-plus-circle text-success" aria-hidden="true"></i><span>{{Ajouter}}</span></a>
+<a class="sector-tool" href="index.php?v=d&p=plugin&id=sectoralarm"><i class="fas fa-wrench"></i><span>{{Configuration}}</span></a>
+<a class="sector-tool" id="bt_discoverSector"><i class="fas fa-search"></i><span>{{Découverte}}</span></a>
+<a class="sector-tool" id="bt_healthSector"><i class="fas fa-medkit"></i><span>{{Santé}}</span></a>
 </div>
-<h3><i class="fas fa-shield-alt"></i> Mes installations Sector Alarm</h3>
+<h3><i class="fas fa-shield-alt"></i> {{Mes installations Sector Alarm}}</h3>
 <div class="input-group sector-search-bar sector-search-controls" role="search">
-  <input type="text" class="form-control roundedLeft" id="sectorFilter" placeholder="Rechercher une installation" aria-label="Rechercher une installation" />
+  <input type="text" class="form-control roundedLeft" id="sectorFilter" placeholder="{{Rechercher une installation}}" aria-label="{{Rechercher une installation}}" />
   <div class="input-group-btn">
-    <button id="bt_resetSearch" type="button" class="btn btn-default sector-search-action" title="Effacer la recherche" aria-label="Effacer la recherche"><i class="fas fa-times" aria-hidden="true"></i></button>
-    <button id="bt_sectorDisplayAsTable" type="button" class="btn btn-default sector-search-action roundedRight" aria-pressed="false" title="Afficher les centrales en liste" aria-label="Afficher les centrales en liste"><i class="fas fa-grip-lines" aria-hidden="true"></i></button>
+    <button id="bt_resetSearch" type="button" class="btn btn-default sector-search-action" title="{{Effacer la recherche}}" aria-label="{{Effacer la recherche}}"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <button id="bt_sectorDisplayAsTable" type="button" class="btn btn-default sector-search-action roundedRight" aria-pressed="false" title="{{Afficher les centrales en liste}}" aria-label="{{Afficher les centrales en liste}}"><i class="fas fa-grip-lines" aria-hidden="true"></i></button>
   </div>
 </div>
 <div id="sectorDiscoveryPicker" class="well" style="display:none;margin-bottom:15px"></div>
 <!-- Temporary admin-only diagnostics: never persisted or loaded on dashboard. -->
 <div id="sectorDiscoveryDiagnostics" class="well" style="display:none;margin-bottom:15px">
   <details id="sectorDiscoveryRawDetails">
-    <summary style="cursor:pointer"><i class="fas fa-code"></i> Réponse API brute de la dernière découverte (diagnostic temporaire)</summary>
-    <p class="text-warning" style="margin-top:10px"><i class="fas fa-exclamation-triangle"></i> Contient des informations sur vos équipements. Ne partagez pas ce contenu publiquement. Les secrets éventuels sont masqués.</p>
+    <summary style="cursor:pointer"><i class="fas fa-code"></i> {{Réponse API brute de la dernière découverte (diagnostic temporaire)}}</summary>
+    <p class="text-warning" style="margin-top:10px"><i class="fas fa-exclamation-triangle"></i> {{Contient des informations sur vos équipements. Ne partagez pas ce contenu publiquement. Les secrets éventuels sont masqués.}}</p>
     <textarea id="sectorDiscoveryRawText" class="form-control" rows="18" readonly spellcheck="false" style="font-family:monospace;max-height:460px;resize:vertical"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button id="bt_copySectorRaw" type="button" class="btn btn-default btn-sm"><i class="fas fa-copy"></i> Copier le diagnostic</button>
-      <button id="bt_reloadAfterDiscover" type="button" class="btn btn-primary btn-sm"><i class="fas fa-sync"></i> Recharger la liste des périphériques</button>
+      <button id="bt_copySectorRaw" type="button" class="btn btn-default btn-sm"><i class="fas fa-copy"></i> {{Copier le diagnostic}}</button>
+      <button id="bt_reloadAfterDiscover" type="button" class="btn btn-primary btn-sm"><i class="fas fa-sync"></i> {{Recharger la liste des périphériques}}</button>
     </div>
   </details>
 </div>
@@ -57,7 +57,7 @@ foreach ($saObjectTree as $saObject) {
 <?php
   // Reuse Jeedom's equipment image and object hierarchy; do not infer a room from the alarm name.
   $saPanelObject = $panel->getObject();
-  $saObjectName = $saPanelObject ? $saPanelObject->getName() : 'Sans pièce';
+  $saObjectName = $saPanelObject ? $saPanelObject->getName() : '{{Sans pièce}}';
   $saDeviceCount = count($children[$panel->getId()] ?? array());
 ?>
 <div class="sector-card sectorSelect eqLogicDisplayCard cursor<?php echo $panel->getIsEnable() ? '' : ' disableCard'; ?>" data-eqLogic_id="<?php echo intval($panel->getId()); ?>" data-id="<?php echo intval($panel->getId()); ?>">
@@ -65,44 +65,44 @@ foreach ($saObjectTree as $saObject) {
   <br>
   <span class="name sector-card-name"><?php echo $panel->getHumanName(true, true); ?></span>
   <?php if (strval($panel->getConfiguration('disable_device_discovery', 0)) !== '1') { ?>
-  <span class="hidden hiddenAsCard displayTableRight sector-device-count" title="Nombre de périphériques liés à cette centrale dans Jeedom"><?php echo intval($saDeviceCount); ?> périphérique<?php echo $saDeviceCount>1?'s':''; ?></span>
+  <span class="hidden hiddenAsCard displayTableRight sector-device-count" title="{{Nombre de périphériques liés à cette centrale dans Jeedom}}"><?php echo intval($saDeviceCount); ?> <?php echo $saDeviceCount>1 ? '{{périphériques}}' : '{{périphérique}}'; ?></span>
   <?php } ?>
 </div>
 <?php } ?>
 </div>
 <div class="sectorEdit" style="display:none;margin-top:24px">
-<h3 id="sectorSelectedName">Installation</h3>
+<h3 id="sectorSelectedName">{{Installation}}</h3>
 <!-- Onglets selon le template officiel Jeedom ; le retour reste géré par le plugin. -->
 <ul class="nav nav-tabs" role="tablist">
-  <li role="presentation"><a href="#" id="sectorBack" role="button" title="Retour aux installations" aria-label="Retour aux installations"><i class="fas fa-arrow-circle-left" aria-hidden="true"></i></a></li>
-  <li role="presentation" class="active"><a href="#sectorEqTab" role="tab" aria-controls="sectorEqTab" data-toggle="tab"><i class="fas fa-tachometer-alt" aria-hidden="true"></i> Paramètres</a></li>
-  <li role="presentation" id="sectorCommandsTabNav"><a href="#sectorCmdTab" role="tab" aria-controls="sectorCmdTab" data-toggle="tab"><i class="fas fa-list-alt" aria-hidden="true"></i> Commandes</a></li>
-  <li role="presentation" id="sectorDevicesTabNav"><a href="#sectorDevicesTab" role="tab" aria-controls="sectorDevicesTab" data-toggle="tab"><i class="fas fa-list" aria-hidden="true"></i> Périphériques</a></li>
+  <li role="presentation"><a href="#" id="sectorBack" role="button" title="{{Retour aux installations}}" aria-label="{{Retour aux installations}}"><i class="fas fa-arrow-circle-left" aria-hidden="true"></i></a></li>
+  <li role="presentation" class="active"><a href="#sectorEqTab" role="tab" aria-controls="sectorEqTab" data-toggle="tab"><i class="fas fa-tachometer-alt" aria-hidden="true"></i> {{Paramètres}}</a></li>
+  <li role="presentation" id="sectorCommandsTabNav"><a href="#sectorCmdTab" role="tab" aria-controls="sectorCmdTab" data-toggle="tab"><i class="fas fa-list-alt" aria-hidden="true"></i> {{Commandes}}</a></li>
+  <li role="presentation" id="sectorDevicesTabNav"><a href="#sectorDevicesTab" role="tab" aria-controls="sectorDevicesTab" data-toggle="tab"><i class="fas fa-list" aria-hidden="true"></i> {{Périphériques}}</a></li>
 </ul>
 <div class="tab-content sector-main-tab-content">
 <div class="tab-pane active" id="sectorEqTab"><form class="form-horizontal">
-  <div class="sector-equipment-actions sector-panel-inline-actions" aria-label="Actions de la centrale"><div class="btn-group sector-native-action-group" role="group" aria-label="Actions de la centrale">
-    <button type="button" class="btn btn-default btn-sm" id="bt_advancedSector" title="Ouvrir la configuration avancée native Jeedom"><i class="fas fa-cogs" aria-hidden="true"></i> Configuration avancée</button>
-    <button type="button" class="btn btn-success btn-sm" id="bt_saveSector"><i class="fas fa-check-circle" aria-hidden="true"></i> Sauvegarder</button>
-    <button type="button" class="btn btn-danger btn-sm" id="bt_removeSector"><i class="fas fa-minus-circle" aria-hidden="true"></i> Supprimer</button>
+  <div class="sector-equipment-actions sector-panel-inline-actions" aria-label="{{Actions de la centrale}}"><div class="btn-group sector-native-action-group" role="group" aria-label="{{Actions de la centrale}}">
+    <button type="button" class="btn btn-default btn-sm" id="bt_advancedSector" title="{{Ouvrir la configuration avancée native Jeedom}}"><i class="fas fa-cogs" aria-hidden="true"></i> {{Configuration avancée}}</button>
+    <button type="button" class="btn btn-success btn-sm" id="bt_saveSector"><i class="fas fa-check-circle" aria-hidden="true"></i> {{Sauvegarder}}</button>
+    <button type="button" class="btn btn-danger btn-sm" id="bt_removeSector"><i class="fas fa-minus-circle" aria-hidden="true"></i> {{Supprimer}}</button>
   </div></div>
 <div id="sectorFormAlert" class="alert alert-warning" role="alert" style="display:none;margin:8px 0 18px"></div>
-<div class="form-group"><label class="col-sm-3 control-label">Nom</label><div class="col-sm-5"><input class="eqLogicAttr form-control" data-l1key="name" /></div></div>
-<div class="form-group"><label class="col-sm-3 control-label">Object parent</label><div class="col-sm-5"><select class="eqLogicAttr form-control" data-l1key="object_id"><option value="">Aucun</option><?php echo $saObjectOptions; ?></select></div></div>
-<div class="form-group sector-advanced-setting sector-panel-category-group"><label class="col-sm-3 control-label">Catégorie</label><div class="col-sm-8"><div id="sectorPanelCategoryInputs" class="sector-panel-category-choices" aria-label="Catégories Jeedom de la centrale">
+<div class="form-group"><label class="col-sm-3 control-label">{{Nom}}</label><div class="col-sm-5"><input class="eqLogicAttr form-control" data-l1key="name" /></div></div>
+<div class="form-group"><label class="col-sm-3 control-label">{{Objet parent}}</label><div class="col-sm-5"><select class="eqLogicAttr form-control" data-l1key="object_id"><option value="">{{Aucun}}</option><?php echo $saObjectOptions; ?></select></div></div>
+<div class="form-group sector-advanced-setting sector-panel-category-group"><label class="col-sm-3 control-label">{{Catégorie}}</label><div class="col-sm-8"><div id="sectorPanelCategoryInputs" class="sector-panel-category-choices" aria-label="{{Catégories Jeedom de la centrale}}">
 <?php foreach ($saCategoryData as $saCategory) { ?>
   <label class="checkbox-inline"><input type="checkbox" class="sa-panel-category" data-category="<?php echo saEsc($saCategory['key']); ?>" /> <?php echo saEsc($saCategory['name']); ?></label>
 <?php } ?>
 </div></div></div>
-<div class="form-group"><label class="col-sm-3 control-label">Activer</label><div class="col-sm-5"><input type="checkbox" class="eqLogicAttr" data-l1key="isEnable" /></div></div>
-<div class="form-group"><label class="col-sm-3 control-label">Visible</label><div class="col-sm-5"><input type="checkbox" class="eqLogicAttr" data-l1key="isVisible" /></div></div>
-<div class="form-group"><label class="col-sm-3 control-label">Email Sector Alarm</label><div class="col-sm-5"><input id="sectorEmail" class="form-control" type="email" autocomplete="username" /></div></div>
-<div class="form-group"><label class="col-sm-3 control-label" for="sectorPassword">Mot de passe Sector Alarm <sup><i class="fas fa-question-circle tooltips" title="Mot de passe propre à cette centrale. S’il est déjà enregistré, laisser le champ vide pour le conserver sans changement. Pour une nouvelle centrale, sa saisie est obligatoire." tabindex="0" aria-label="Aide sur le mot de passe Sector Alarm"></i></sup></label><div class="col-sm-5"><input id="sectorPassword" class="form-control" type="password" autocomplete="new-password" placeholder="Saisir le mot de passe" /></div></div>
-<div class="form-group sector-option-row"><label class="col-sm-3 control-label" for="sectorDisableDevices"><span id="sectorDisableDevicesLabel">Désactiver la découverte des périphériques</span> <sup><i id="sectorDisableDevicesHelp" class="fas fa-question-circle tooltips" title="Lors de la création, empêche l'import des périphériques. Après création, désactive les périphériques Jeedom déjà liés à cette centrale ; décocher puis sauvegarder les réactive. Les équipements, historiques et photos sont conservés. La découverte est également suspendue lorsque l'option est cochée." tabindex="0" aria-label="Aide sur les périphériques de la centrale"></i></sup></label><div class="col-sm-8"><label class="checkbox-inline"><input type="checkbox" id="sectorDisableDevices" class="eqLogicAttr" data-l1key="configuration" data-l2key="disable_device_discovery" value="1" /> <span id="sectorDisableDevicesCaption">Centrale seule : ne pas découvrir les périphériques</span></label></div></div>
-<div class="form-group sector-advanced-setting sector-option-row"><label class="col-sm-3 control-label" for="sectorNoPinPrompt">Activer le mode sans PIN <sup><i class="fas fa-question-circle tooltips" title="Option par centrale : le PIN est stocké chiffré pour permettre l'activation complète, partielle et la désactivation depuis Jeedom sans ouvrir le pavé PIN. Cette option autorise également l'exécution depuis les scénarios Jeedom. Décocher puis sauvegarder efface le PIN enregistré." tabindex="0" aria-label="Aide mode sans saisie de PIN"></i></sup></label><div class="col-sm-5"><label class="checkbox-inline"><input id="sectorNoPinPrompt" type="checkbox" /> Exécuter les commandes sans demander le PIN</label></div></div>
-<div class="form-group sector-advanced-setting" id="sectorStoredPinGroup" style="display:none"><label class="col-sm-3 control-label" for="sectorStoredPin">Code PIN enregistré</label><div class="col-sm-5"><input id="sectorStoredPin" class="form-control" type="password" autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,10}" maxlength="10" placeholder="4 à 10 chiffres" /><small id="sectorStoredPinHelp" class="help-block">La saisie est chiffrée sur Jeedom et n'est jamais réaffichée.</small></div></div>
-<div class="form-group sector-advanced-setting sector-panel-id-row"><label class="col-sm-3 control-label">Identifiant centrale</label><div class="col-sm-5"><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="panel_id" /><p id="sectorPanelIdDisplay" class="form-control-static" aria-live="polite" title="Identifiant attribué automatiquement lors de la découverte">Non attribué (découverte nécessaire)</p></div></div>
-<div class="form-group sector-advanced-setting sector-option-row"><label class="col-sm-3 control-label" for="sectorDiscoverAverages">Désactiver la découverte des moyennes <sup><i class="fas fa-question-circle tooltips" title="Désactivée par défaut pour conserver le comportement existant. Concerne actuellement les moyennes d'humidité par étage/pièce ; aucune commande de température moyenne n'est actuellement créée. Cocher cette option empêche toute nouvelle création ou mise à jour, sans supprimer les commandes déjà présentes (suppression manuelle possible)." aria-label="Aide sur la découverte des moyennes" tabindex="0"></i></sup></label><div class="col-sm-8"><label class="checkbox-inline"><input type="checkbox" id="sectorDiscoverAverages" class="eqLogicAttr" data-l1key="configuration" data-l2key="disable_average_discovery" value="1" /> Ne pas créer les commandes de moyennes lors de la découverte</label></div></div>
+<div class="form-group"><label class="col-sm-3 control-label">{{Activer}}</label><div class="col-sm-5"><input type="checkbox" class="eqLogicAttr" data-l1key="isEnable" /></div></div>
+<div class="form-group"><label class="col-sm-3 control-label">{{Visible}}</label><div class="col-sm-5"><input type="checkbox" class="eqLogicAttr" data-l1key="isVisible" /></div></div>
+<div class="form-group"><label class="col-sm-3 control-label">{{Email Sector Alarm}}</label><div class="col-sm-5"><input id="sectorEmail" class="form-control" type="email" autocomplete="username" /></div></div>
+<div class="form-group"><label class="col-sm-3 control-label" for="sectorPassword">{{Mot de passe Sector Alarm}} <sup><i class="fas fa-question-circle tooltips" title="{{Mot de passe propre à cette centrale. S’il est déjà enregistré, laisser le champ vide pour le conserver sans changement. Pour une nouvelle centrale, sa saisie est obligatoire.}}" tabindex="0" aria-label="{{Aide sur le mot de passe Sector Alarm}}"></i></sup></label><div class="col-sm-5"><input id="sectorPassword" class="form-control" type="password" autocomplete="new-password" placeholder="{{Saisir le mot de passe}}" /></div></div>
+<div class="form-group sector-option-row"><label class="col-sm-3 control-label" for="sectorDisableDevices"><span id="sectorDisableDevicesLabel">{{Désactiver la découverte des périphériques}}</span> <sup><i id="sectorDisableDevicesHelp" class="fas fa-question-circle tooltips" title="{{Lors de la création, empêche l'import des périphériques. Après création, désactive les périphériques Jeedom déjà liés à cette centrale ; décocher puis sauvegarder les réactive. Les équipements, historiques et photos sont conservés. La découverte est également suspendue lorsque l'option est cochée.}}" tabindex="0" aria-label="{{Aide sur les périphériques de la centrale}}"></i></sup></label><div class="col-sm-8"><label class="checkbox-inline"><input type="checkbox" id="sectorDisableDevices" class="eqLogicAttr" data-l1key="configuration" data-l2key="disable_device_discovery" value="1" /> <span id="sectorDisableDevicesCaption">{{Centrale seule : ne pas découvrir les périphériques}}</span></label></div></div>
+<div class="form-group sector-advanced-setting sector-option-row"><label class="col-sm-3 control-label" for="sectorNoPinPrompt">{{Activer le mode sans PIN}} <sup><i class="fas fa-question-circle tooltips" title="{{Option par centrale : le PIN est stocké chiffré pour permettre l'activation complète, partielle et la désactivation depuis Jeedom sans ouvrir le pavé PIN. Cette option autorise également l'exécution depuis les scénarios Jeedom. Décocher puis sauvegarder efface le PIN enregistré.}}" tabindex="0" aria-label="{{Aide mode sans saisie de PIN}}"></i></sup></label><div class="col-sm-5"><label class="checkbox-inline"><input id="sectorNoPinPrompt" type="checkbox" /> {{Exécuter les commandes sans demander le PIN}}</label></div></div>
+<div class="form-group sector-advanced-setting" id="sectorStoredPinGroup" style="display:none"><label class="col-sm-3 control-label" for="sectorStoredPin">{{Code PIN enregistré}}</label><div class="col-sm-5"><input id="sectorStoredPin" class="form-control" type="password" autocomplete="new-password" inputmode="numeric" pattern="[0-9]{4,10}" maxlength="10" placeholder="{{4 à 10 chiffres}}" /><small id="sectorStoredPinHelp" class="help-block">{{La saisie est chiffrée sur Jeedom et n'est jamais réaffichée.}}</small></div></div>
+<div class="form-group sector-advanced-setting sector-panel-id-row"><label class="col-sm-3 control-label">{{Identifiant centrale}}</label><div class="col-sm-5"><input type="hidden" class="eqLogicAttr" data-l1key="configuration" data-l2key="panel_id" /><p id="sectorPanelIdDisplay" class="form-control-static" aria-live="polite" title="{{Identifiant attribué automatiquement lors de la découverte}}">{{Non attribué (découverte nécessaire)}}</p></div></div>
+<div class="form-group sector-advanced-setting sector-option-row"><label class="col-sm-3 control-label" for="sectorDiscoverAverages">{{Désactiver la découverte des moyennes}} <sup><i class="fas fa-question-circle tooltips" title="{{Désactivée par défaut pour conserver le comportement existant. Concerne actuellement les moyennes d'humidité par étage/pièce ; aucune commande de température moyenne n'est actuellement créée. Cocher cette option empêche toute nouvelle création ou mise à jour, sans supprimer les commandes déjà présentes (suppression manuelle possible).}}" aria-label="{{Aide sur la découverte des moyennes}}" tabindex="0"></i></sup></label><div class="col-sm-8"><label class="checkbox-inline"><input type="checkbox" id="sectorDiscoverAverages" class="eqLogicAttr" data-l1key="configuration" data-l2key="disable_average_discovery" value="1" /> {{Ne pas créer les commandes de moyennes lors de la découverte}}</label></div></div>
 
 
 
@@ -110,89 +110,89 @@ foreach ($saObjectTree as $saObject) {
 <div id="sectorPanelImageHost" style="display:none"></div>
 </div>
 <div class="tab-pane" id="sectorCmdTab">
-<div class="sector-equipment-actions sector-panel-inline-actions" aria-label="Actions des commandes de la centrale">
-  <button type="button" class="btn btn-warning btn-sm" id="bt_repairSectorCommands" disabled><i class="fas fa-tools" aria-hidden="true"></i> Vérifier / Réparer les commandes</button>
-  <i class="fas fa-info-circle tooltips sector-repair-info" title="La réparation recrée les commandes manquantes sans effacer les identifiants ni les historiques existants." tabindex="0" role="img" aria-label="Aide sur la réparation des commandes"></i>
-  <button type="button" class="btn btn-success btn-sm" id="bt_saveSectorCommands"><i class="fas fa-check-circle" aria-hidden="true"></i> Sauvegarder</button>
+<div class="sector-equipment-actions sector-panel-inline-actions" aria-label="{{Actions}} des commandes de la centrale">
+  <button type="button" class="btn btn-warning btn-sm" id="bt_repairSectorCommands" disabled><i class="fas fa-tools" aria-hidden="true"></i> {{Vérifier / Réparer les commandes}}</button>
+  <i class="fas fa-info-circle tooltips sector-repair-info" title="{{La réparation recrée les commandes manquantes sans effacer les identifiants ni les historiques existants.}}" tabindex="0" role="img" aria-label="{{Aide sur la réparation des commandes}}"></i>
+  <button type="button" class="btn btn-success btn-sm" id="bt_saveSectorCommands"><i class="fas fa-check-circle" aria-hidden="true"></i> {{Sauvegarder}}</button>
 </div>
-<h4><i class="fas fa-list"></i> Commandes de la centrale</h4>
-<div class="table-responsive"><table class="table table-bordered table-condensed sector-native-cmd-table" id="sectorCommandTable"><thead><tr><th class="hidden-xs">ID</th><th>Nom</th><th>Type</th><th>Identifiant logique</th><th>Options</th><th>État</th><th>Actions</th></tr></thead><tbody id="sectorCommandList"></tbody></table></div>
+<h4><i class="fas fa-list"></i> {{Commandes de la centrale}}</h4>
+<div class="table-responsive"><table class="table table-bordered table-condensed sector-native-cmd-table" id="sectorCommandTable"><thead><tr><th class="hidden-xs">{{ID}}</th><th>{{Nom}}</th><th>{{Type}}</th><th>{{Identifiant logique}}</th><th>{{Options}}</th><th>{{État}}</th><th>{{Actions}}</th></tr></thead><tbody id="sectorCommandList"></tbody></table></div>
 </div>
 <div class="tab-pane" id="sectorDevicesTab">
-<div class="sector-device-estimation-settings form-horizontal" aria-label="Paramètres des périphériques">
+<div class="sector-device-estimation-settings form-horizontal" aria-label="{{Paramètres des périphériques}}">
 <div class="sector-device-settings-heading clearfix">
-  <div class="sector-device-settings-title"><legend><i class="fas fa-sliders-h" aria-hidden="true"></i> Paramètres des périphériques <sup><i class="fas fa-question-circle tooltips" title="Les trois paramètres ci-dessous concernent uniquement la connexion estimée des périphériques sans statut de connexion explicite fourni par l’API Sector Alarm (hors caméras). Ils ne confirment pas la connexion radio." tabindex="0" aria-label="Aide sur les paramètres de connexion estimée des périphériques"></i></sup></legend></div>
-  <div class="sector-device-settings-actions"><button type="button" class="btn btn-success btn-sm pull-right" id="bt_sectorSaveEstimate"><i class="fas fa-check-circle"></i> Sauvegarder</button></div>
+  <div class="sector-device-settings-title"><legend><i class="fas fa-sliders-h" aria-hidden="true"></i> {{Paramètres des périphériques}} <sup><i class="fas fa-question-circle tooltips" title="{{Les trois paramètres ci-dessous concernent uniquement la connexion estimée des périphériques sans statut de connexion explicite fourni par l’API Sector Alarm (hors caméras). Ils ne confirment pas la connexion radio.}}" tabindex="0" aria-label="{{Aide sur les paramètres de connexion estimée des périphériques}}"></i></sup></legend></div>
+  <div class="sector-device-settings-actions"><button type="button" class="btn btn-success btn-sm pull-right" id="bt_sectorSaveEstimate"><i class="fas fa-check-circle"></i> {{Sauvegarder}}</button></div>
 </div>
-<div class="form-group"><label class="col-sm-3 control-label" for="sectorEstimateRecentMinutes">Connexion estimée : seuil récent <sup><i class="fas fa-question-circle tooltips" title="Concerne uniquement les périphériques sans vrai statut Online/Offline fourni par l’API Sector Alarm (contacts, fumée, claviers, etc.), hors caméras. Avant ce seuil, la commande Connexion affiche « En ligne (estimé) ». Au-delà, et jusqu’au second seuil, elle affiche « Potentiellement en ligne (estimé) ». Il s’agit de la fraîcheur des données Jeedom, pas de la liaison radio. Limites : 15 à 360 minutes. Valeur par défaut recommandée : 60 minutes." tabindex="0" aria-label="Aide sur le seuil de données récentes"></i></sup></label><div class="col-sm-3"><div class="input-group"><input id="sectorEstimateRecentMinutes" class="form-control roundedLeft" type="number" min="15" max="360" step="1" value="60" /><span class="input-group-addon roundedRight">min</span></div></div></div>
-<div class="form-group"><label class="col-sm-3 control-label" for="sectorEstimateUnknownMinutes">Connexion estimée : seuil inconnu <sup><i class="fas fa-question-circle tooltips" title="Concerne uniquement les périphériques sans statut Online/Offline réel dans l’API Sector Alarm, hors caméras. Entre le seuil récent et ce seuil, Connexion indique « Potentiellement en ligne (estimé) », sans présumer de la connexion radio. Au-delà de ce délai, si une variation antérieure est connue, elle indique « Hors ligne (estimation non confirmée) » (aucune panne radio prouvée). En cas d’anomalie bloquante, elle indique « Inconnu ». Limites : 30 à 1440 minutes. Ce seuil doit dépasser le précédent d’au moins 15 minutes. Valeur par défaut recommandée : 180 minutes." tabindex="0" aria-label="Aide sur le seuil Inconnu"></i></sup></label><div class="col-sm-3"><div class="input-group"><input id="sectorEstimateUnknownMinutes" class="form-control roundedLeft" type="number" min="30" max="1440" step="1" value="180" /><span class="input-group-addon roundedRight">min</span></div></div></div>
-<div class="form-group"><label class="col-sm-3 control-label" for="sectorEstimateRecoveryCount">Connexion estimée : retour normal <sup><i class="fas fa-question-circle tooltips" title="Concerne uniquement les périphériques sans statut Online/Offline réel fourni par Sector Alarm (contacts, fumée, claviers, etc.), hors caméras. Après une anomalie bloquante, Connexion reste « Inconnu » jusqu’au nombre indiqué de découvertes complètes réussies consécutives contenant le périphérique. Une collecte partielle ne suffit pas et ne confirme pas sa liaison radio. Limites : 1 à 3 collectes. Valeur par défaut recommandée : 2 collectes." tabindex="0" aria-label="Aide sur le rétablissement de l’estimation"></i></sup></label><div class="col-sm-3"><div class="input-group"><input id="sectorEstimateRecoveryCount" class="form-control roundedLeft" type="number" min="1" max="3" step="1" value="2" /><span class="input-group-addon roundedRight">collectes</span></div></div></div>
+<div class="form-group"><label class="col-sm-3 control-label" for="sectorEstimateRecentMinutes">{{Connexion estimée : seuil récent}} <sup><i class="fas fa-question-circle tooltips" title="{{Concerne uniquement les périphériques sans vrai statut Online/Offline fourni par l’API Sector Alarm (contacts, fumée, claviers, etc.), hors caméras. Avant ce seuil, la commande Connexion affiche « En ligne (estimé) ». Au-delà, et jusqu’au second seuil, elle affiche « Potentiellement en ligne (estimé) ». Il s’agit de la fraîcheur des données Jeedom, pas de la liaison radio. Limites : 15 à 360 minutes. Valeur par défaut recommandée : 60 minutes.}}" tabindex="0" aria-label="{{Aide sur le seuil de données récentes}}"></i></sup></label><div class="col-sm-3"><div class="input-group"><input id="sectorEstimateRecentMinutes" class="form-control roundedLeft" type="number" min="15" max="360" step="1" value="60" /><span class="input-group-addon roundedRight">{{min}}</span></div></div></div>
+<div class="form-group"><label class="col-sm-3 control-label" for="sectorEstimateUnknownMinutes">{{Connexion estimée : seuil inconnu}} <sup><i class="fas fa-question-circle tooltips" title="{{Concerne uniquement les périphériques sans statut Online/Offline réel dans l’API Sector Alarm, hors caméras. Entre le seuil récent et ce seuil, Connexion indique « Potentiellement en ligne (estimé) », sans présumer de la connexion radio. Au-delà de ce délai, si une variation antérieure est connue, elle indique « Hors ligne (estimation non confirmée) » (aucune panne radio prouvée). En cas d’anomalie bloquante, elle indique « Inconnu ». Limites : 30 à 1440 minutes. Ce seuil doit dépasser le précédent d’au moins 15 minutes. Valeur par défaut recommandée : 180 minutes.}}" tabindex="0" aria-label="{{Aide sur le seuil Inconnu}}"></i></sup></label><div class="col-sm-3"><div class="input-group"><input id="sectorEstimateUnknownMinutes" class="form-control roundedLeft" type="number" min="30" max="1440" step="1" value="180" /><span class="input-group-addon roundedRight">{{min}}</span></div></div></div>
+<div class="form-group"><label class="col-sm-3 control-label" for="sectorEstimateRecoveryCount">{{Connexion estimée : retour normal}} <sup><i class="fas fa-question-circle tooltips" title="{{Concerne uniquement les périphériques sans statut Online/Offline réel fourni par Sector Alarm (contacts, fumée, claviers, etc.), hors caméras. Après une anomalie bloquante, Connexion reste « Inconnu » jusqu’au nombre indiqué de découvertes complètes réussies consécutives contenant le périphérique. Une collecte partielle ne suffit pas et ne confirme pas sa liaison radio. Limites : 1 à 3 collectes. Valeur par défaut recommandée : 2 collectes.}}" tabindex="0" aria-label="{{Aide sur le rétablissement de l’estimation}}"></i></sup></label><div class="col-sm-3"><div class="input-group"><input id="sectorEstimateRecoveryCount" class="form-control roundedLeft" type="number" min="1" max="3" step="1" value="2" /><span class="input-group-addon roundedRight">{{collectes}}</span></div></div></div>
 </div>
-<div class="sector-devices-section-heading"><legend><i class="fas fa-tools" aria-hidden="true"></i> Fonctions avancées</legend></div>
+<div class="sector-devices-section-heading"><legend><i class="fas fa-tools" aria-hidden="true"></i> {{Fonctions avancées}}</legend></div>
 <div class="sector-bulk-grid sector-photo-cleanup">
-  <section class="sector-bulk-section" aria-label="Gestion des photos archivées">
-    <h5><i class="fas fa-images" aria-hidden="true"></i> Gestion des photos archivées</h5>
+  <section class="sector-bulk-section" aria-label="{{Gestion des photos archivées}}">
+    <h5><i class="fas fa-images" aria-hidden="true"></i> {{Gestion des photos archivées}}</h5>
     <div class="sector-bulk-controls">
-      <button type="button" class="btn btn-success btn-sm" id="bt_sectorDownloadPanelPhotos" style="display:none"><i class="fas fa-download" aria-hidden="true"></i> Télécharger les photos archivées</button>
-      <span class="sector-inline-action"><button type="button" class="btn btn-danger btn-sm" id="bt_sectorClearPanelPhotos"><i class="fas fa-trash-alt" aria-hidden="true"></i> Effacer les photos archivées</button> <i class="fas fa-info-circle tooltips text-muted" tabindex="0" title="Photos locales de cette centrale uniquement. Ne supprime rien chez Sector Alarm." aria-label="Photos locales de cette centrale uniquement. Ne supprime rien chez Sector Alarm."></i></span>
+      <button type="button" class="btn btn-success btn-sm" id="bt_sectorDownloadPanelPhotos" style="display:none"><i class="fas fa-download" aria-hidden="true"></i> {{Télécharger les photos archivées}}</button>
+      <span class="sector-inline-action"><button type="button" class="btn btn-danger btn-sm" id="bt_sectorClearPanelPhotos"><i class="fas fa-trash-alt" aria-hidden="true"></i> {{Effacer les photos archivées}}</button> <i class="fas fa-info-circle tooltips text-muted" tabindex="0" title="{{Photos locales de cette centrale uniquement. Ne supprime rien chez Sector Alarm.}}" aria-label="{{Photos locales de cette centrale uniquement. Ne supprime rien chez Sector Alarm.}}"></i></span>
     </div>
   </section>
-  <section class="sector-bulk-section" id="sectorQueueSummary" aria-label="Gestion des files d’attente des jobs">
-    <h5><i class="fas fa-list-ol" aria-hidden="true"></i> Gestion des files d’attente des jobs</h5>
-    <div class="sector-bulk-controls"><button type="button" class="btn btn-primary btn-sm" id="bt_sectorQueueOpen"><i class="fas fa-camera" aria-hidden="true"></i> Jobs de prise de photos</button> <i id="sectorQueueSummaryApi" class="fas fa-info-circle tooltips text-muted" tabindex="0" title="Chargement…" aria-label="État des rafraîchissements API"></i> <small id="sectorQueueSummaryCount" class="text-muted" role="status">Chargement…</small></div>
+  <section class="sector-bulk-section" id="sectorQueueSummary" aria-label="{{Gestion des files d’attente des jobs}}">
+    <h5><i class="fas fa-list-ol" aria-hidden="true"></i> {{Gestion des files d’attente des jobs}}</h5>
+    <div class="sector-bulk-controls"><button type="button" class="btn btn-primary btn-sm" id="bt_sectorQueueOpen"><i class="fas fa-camera" aria-hidden="true"></i> {{Jobs de prise de photos}}</button> <i id="sectorQueueSummaryApi" class="fas fa-info-circle tooltips text-muted" tabindex="0" title="Chargement…" aria-label="{{État}} des rafraîchissements API"></i> <small id="sectorQueueSummaryCount" class="text-muted" role="status">{{Chargement…}}</small></div>
   </section>
 </div>
 <div id="sectorQueueTemplate" style="display:none">
-<section id="sectorCameraQueue" class="panel panel-default" aria-label="File d’attente des prises de photos">
+<section id="sectorCameraQueue" class="panel panel-default" aria-label="{{File d’attente des prises de photos}}">
   <div class="panel-heading" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-    <strong style="flex:1"><i class="fas fa-video" aria-hidden="true"></i> File d’attente des prises de photos</strong>
-    <span id="sectorQueueState" class="label label-default" role="status">Chargement…</span>
-    <button type="button" class="btn btn-default btn-sm" id="bt_sectorQueueRefresh"><i class="fas fa-sync-alt" aria-hidden="true"></i> Actualiser</button>
+    <strong style="flex:1"><i class="fas fa-video" aria-hidden="true"></i> {{File d’attente des prises de photos}}</strong>
+    <span id="sectorQueueState" class="label label-default" role="status">{{Chargement…}}</span>
+    <button type="button" class="btn btn-default btn-sm" id="bt_sectorQueueRefresh"><i class="fas fa-sync-alt" aria-hidden="true"></i> {{Actualiser}}</button>
   </div>
   <div class="panel-body">
     <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
-      <span class="label label-success"><i class="fas fa-play" aria-hidden="true"></i> <span id="sectorQueueActive">—</span> en cours</span>
-      <span class="label label-info"><i class="fas fa-list" aria-hidden="true"></i> <span id="sectorQueuePending">—</span> en attente</span>
-      <span class="label label-default"><i class="fas fa-layer-group" aria-hidden="true"></i> <span id="sectorQueueTotal">— / 5</span> demandes</span>
+      <span class="label label-success"><i class="fas fa-play" aria-hidden="true"></i> <span id="sectorQueueActive">—</span> {{en cours}}</span>
+      <span class="label label-info"><i class="fas fa-list" aria-hidden="true"></i> <span id="sectorQueuePending">—</span> {{en attente}}</span>
+      <span class="label label-default"><i class="fas fa-layer-group" aria-hidden="true"></i> <span id="sectorQueueTotal">— / 5</span> {{demandes}}</span>
     </div>
     <p id="sectorQueueApiState" class="text-muted" role="status"></p>
-    <div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:8px"><thead><tr><th>Caméra</th><th>État</th><th>Attente</th><th>Exécution</th></tr></thead><tbody id="sectorQueueJobs"><tr><td colspan="4">Chargement…</td></tr></tbody></table></div>
-    <small class="text-muted"><i class="fas fa-info-circle" aria-hidden="true"></i> Une seule capture à la fois · Ordre FIFO · Maximum 5 demandes · Actualisation automatique de la modale : 5 s</small>
+    <div class="table-responsive"><table class="table table-bordered table-condensed" style="margin-bottom:8px"><thead><tr><th>{{Caméra}}</th><th>{{État}}</th><th>{{Attente}}</th><th>{{Exécution}}</th></tr></thead><tbody id="sectorQueueJobs"><tr><td colspan="4">{{Chargement…}}</td></tr></tbody></table></div>
+    <small class="text-muted"><i class="fas fa-info-circle" aria-hidden="true"></i> {{Une seule capture à la fois}} · {{Ordre FIFO}} · Maximum 5 {{demandes}} · {{Actualisation automatique de la modale :}} 5 s</small>
   </div>
 </section>
 </div>
 <div class="sector-devices-page-toolbar">
-  <div class="sector-devices-section-heading"><legend><i class="fas fa-list" aria-hidden="true"></i> Liste des périphériques</legend></div>
+  <div class="sector-devices-section-heading"><legend><i class="fas fa-list" aria-hidden="true"></i> {{Liste des périphériques}}</legend></div>
 </div>
-<div id="sectorDeviceBulkTools" style="display:none" aria-label="Actions groupées sur les périphériques de cette installation">
+<div id="sectorDeviceBulkTools" style="display:none" aria-label="{{Actions}} groupées sur les {{périphériques}} de cette installation">
   <div class="sector-bulk-grid">
-    <section class="sector-bulk-section" aria-label="Visibilité groupée">
-      <h5><i class="fas fa-eye"></i> Visibilité des périphériques</h5>
+    <section class="sector-bulk-section" aria-label="{{Visibilité groupée}}">
+      <h5><i class="fas fa-eye"></i> {{Visibilité des périphériques}}</h5>
       <div class="sector-bulk-controls">
-        <button type="button" id="bt_sectorShowDevices" class="btn btn-success btn-sm sector-bulk-action"><i class="fas fa-eye"></i> Tout rendre visible</button>
-        <button type="button" id="bt_sectorHideDevices" class="btn btn-default btn-sm sector-bulk-action"><i class="fas fa-eye-slash"></i> Tout masquer</button>
+        <button type="button" id="bt_sectorShowDevices" class="btn btn-success btn-sm sector-bulk-action"><i class="fas fa-eye"></i> {{Tout rendre visible}}</button>
+        <button type="button" id="bt_sectorHideDevices" class="btn btn-default btn-sm sector-bulk-action"><i class="fas fa-eye-slash"></i> {{Tout masquer}}</button>
       </div>
     </section>
-    <section class="sector-bulk-section" aria-label="Affectation groupée à un objet parent">
-      <h5><i class="fas fa-sitemap"></i> Objet parent des périphériques</h5>
+    <section class="sector-bulk-section" aria-label="{{Affectation groupée à un objet parent}}">
+      <h5><i class="fas fa-sitemap"></i> {{Objet parent des périphériques}}</h5>
       <div class="sector-bulk-controls">
-        <label class="sr-only" for="sectorBulkObject">Choisir un objet parent Jeedom</label>
+        <label class="sr-only" for="sectorBulkObject">{{Choisir un objet parent Jeedom}}</label>
         <select id="sectorBulkObject" class="form-control input-sm">
-          <option value="__choose__">— Choisir un objet —</option>
-          <option value="">Aucun objet</option>
+          <option value="__choose__">{{— Choisir un objet —}}</option>
+          <option value="">{{Aucun}} objet</option>
           <?php echo $saObjectOptions; ?>
         </select>
-        <button type="button" id="bt_sectorApplyBulkObject" class="btn btn-primary btn-sm sector-bulk-action"><i class="fas fa-check"></i> Appliquer à tous</button>
+        <button type="button" id="bt_sectorApplyBulkObject" class="btn btn-primary btn-sm sector-bulk-action"><i class="fas fa-check"></i> {{Appliquer à tous}}</button>
       </div>
     </section>
   </div>
-  <small class="text-muted sector-bulk-scope" id="sectorBulkScope">Actions limitées à l'installation sélectionnée.</small>
+  <small class="text-muted sector-bulk-scope" id="sectorBulkScope">{{Actions limitées à l’installation sélectionnée.}}</small>
 </div>
 <div class="input-group sector-search-bar sector-search-controls" role="search">
-  <input type="text" id="sectorDeviceFilter" class="form-control roundedLeft" placeholder="Rechercher" aria-label="Rechercher un périphérique" autocomplete="off" />
+  <input type="text" id="sectorDeviceFilter" class="form-control roundedLeft" placeholder="{{Rechercher}}" aria-label="{{Rechercher un périphérique}}" autocomplete="off" />
   <div class="input-group-btn">
-    <button type="button" class="btn btn-default sector-search-action" id="bt_sectorResetDeviceFilter" aria-label="Effacer la recherche" title="Effacer la recherche"><i class="fas fa-times" aria-hidden="true"></i></button>
-    <button type="button" class="btn btn-default sector-search-action roundedRight" id="bt_sectorDeviceDisplayAsTable" aria-pressed="false" aria-label="Afficher les périphériques en liste" title="Afficher les périphériques en liste"><i class="fas fa-grip-lines" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-default sector-search-action" id="bt_sectorResetDeviceFilter" aria-label="{{Effacer la recherche}}" title="{{Effacer la recherche}}"><i class="fas fa-times" aria-hidden="true"></i></button>
+    <button type="button" class="btn btn-default sector-search-action roundedRight" id="bt_sectorDeviceDisplayAsTable" aria-pressed="false" aria-label="{{Afficher les périphériques en liste}}" title="{{Afficher les périphériques en liste}}"><i class="fas fa-grip-lines" aria-hidden="true"></i></button>
   </div>
 </div>
 <div id="sectorDeviceTree" class="sector-device-grid eqLogicThumbnailContainer"></div><div id="sectorExcludedDevices" style="margin-top:16px"></div></div>
@@ -305,7 +305,7 @@ window.sectorTree=<?php echo json_encode(array_map(function($p)use($children){re
    utilisent --border-radius défini dans la configuration du thème. */
 /* Respect des préférences de forme Jeedom pour TOUS les contrôles du plugin.
    Les groupes conservent leurs jonctions; les classes native roundedLeft / roundedRight
-   s'appliquent aux seuls bords externes. Aucun rayon constant. */
+   s'appliquent aux seuls bords externes. {{Aucun}} rayon constant. */
 #sectorRoot input.form-control:not(.roundedLeft):not(.roundedRight),
 #sectorRoot select.form-control,
 #sectorRoot textarea.form-control,
@@ -331,7 +331,7 @@ window.sectorTree=<?php echo json_encode(array_map(function($p)use($children){re
 /* Composants générés après chargement : mêmes règles par héritage de sélecteur. */
 /* Mode liste : balisage Jeedom natif eqLogicDisplayCard > img + br + span.name.
    Le Core gère displayAsTable, alignement, largeur du badge, hauteur, thèmes.
-   Aucun grid/flex/hauteur/colonne spécifique en mode tableau. */
+   {{Aucun}} grid/flex/hauteur/colonne spécifique en mode tableau. */
 /* Native Core decides the appearance of .eqLogicThumbnailContainer.containerAsTable. */
 #sectorHome .sector-grid > .sector-card.displayAsTable > .sector-device-count{display:none}
 .sector-bulk-grid{display:grid;grid-template-columns:minmax(250px,0.95fr) minmax(340px,1.35fr);gap:16px;margin-bottom:12px}
@@ -413,7 +413,7 @@ window.sectorTree=<?php echo json_encode(array_map(function($p)use($children){re
 .sector-native-cmd-table .sector-cmd-type-cell .subType{margin-top:5px}
 /* Tous les contrôles de commandes suivent l'arrondi configuré par le thème Jeedom.
    Les valeurs --border-radius proviennent du profil, sans constante propre au plugin.
-   Portée commune : commandes de centrale et commandes de périphériques. */
+   Portée commune : commandes de centrale et commandes de {{périphériques}}. */
 .sector-native-cmd-table .sector-cmd-type-cell select.cmdAttr,
 .sector-native-cmd-table .sector-cmd-value-fields > input.form-control{
   border-radius:var(--border-radius, 0px);
@@ -482,7 +482,7 @@ window.sectorTree=<?php echo json_encode(array_map(function($p)use($children){re
 /* Les miniatures (icônes comme listes) sont mises en forme par le Core Jeedom.
    Structure identique au plugin Zigbee officiel : image, <br>, span.name avec
    eqLogic::getHumanName(true, true) (badge objet et nom sur deux lignes).
-   Aucun dimensionnement, padding, fond ni grille personnalisés ici. */
+   {{Aucun}} dimensionnement, padding, fond ni grille personnalisés ici. */
 #sectorDeviceTree .sector-device-card:focus-visible{outline:2px solid var(--logo-primary-color,currentColor);outline-offset:1px}
 
 #sectorDeviceTree .sector-device-hidden-body{display:none}

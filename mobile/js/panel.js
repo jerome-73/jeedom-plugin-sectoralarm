@@ -10,7 +10,7 @@ function initSectoralarmPanel(_object_id) {
       },
       success: function (objects) {
         var links = '<ul data-role="listview">';
-        links += '<li><a href="#" class="link" data-page="panel" data-plugin="sectoralarm" data-title="Sector Alarm" data-option="">Toutes les centrales</a></li>';
+        links += '<li><a href="#" class="link" data-page="panel" data-plugin="sectoralarm" data-title="Sector Alarm" data-option="">{{Toutes les centrales}}</a></li>';
         objects.forEach(function (item) {
           if (item.isVisible != 1) return;
           var id = parseInt(item.id, 10);
@@ -41,13 +41,13 @@ function displaySectoralarmPanel(objectId) {
       if (typeof $.hideLoading === 'function') $.hideLoading();
       if (!data || data.state !== 'ok') {
         if (typeof jeedomUtils !== 'undefined' && jeedomUtils.showAlert)
-          jeedomUtils.showAlert({message: (data && data.result) || 'Erreur chargement du panneau', level: 'danger'});
+          jeedomUtils.showAlert({message: (data && data.result) || '{{Erreur chargement du panneau}}', level: 'danger'});
         return;
       }
       $target.empty();
       var widgets = data.result && data.result.widgets || [];
       widgets.forEach(function (html) { $target.append(html).trigger('create'); });
-      if (!widgets.length) $target.append('<p>Aucune centrale Sector Alarm visible.</p>');
+      if (!widgets.length) $target.append('<p>{{Aucune centrale Sector Alarm visible.}}</p>');
       if (typeof jeedomUtils !== 'undefined' && typeof jeedomUtils.setTileSize === 'function')
         jeedomUtils.setTileSize('.eqLogic');
       if (typeof $target.packery === 'function') $target.packery({gutter: 0});

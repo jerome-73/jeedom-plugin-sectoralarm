@@ -36,8 +36,8 @@ try { var saSavedWarning=sessionStorage.getItem('sectoralarmSaveWarning'); if(sa
 function saApi(op, id, pin, done) {
   $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
     data:{action:op,operation:op,id:id||'',pin:pin||''},
-    success:function(r){if(r.state!=='ok'){saMessage(typeof r.result==='string'?r.result:'Erreur API');return;}if(r.result&&r.result.deferred){saNotify('Actualisation reportée : traitement photo ou commande alarme en cours','info');return;}if(typeof done==='function')done(r.result||{});},
-    error:function(xhr){saMessage('Erreur de communication HTTP '+xhr.status);}});
+    success:function(r){if(r.state!=='ok'){saMessage(typeof r.result==='string'?r.result:'{{Erreur API}}');return;}if(r.result&&r.result.deferred){saNotify('{{Actualisation reportée : traitement photo ou commande alarme en cours}}','info');return;}if(typeof done==='function')done(r.result||{});},
+    error:function(xhr){saMessage('{{Erreur de communication HTTP}} '+xhr.status);}});
 }
 // Run exactly the same secure PIN keypad as the Sector Alarm dashboard widget.
 // The shared initializer is loaded before this file. It uses pinAction and cmd_id,
@@ -46,12 +46,12 @@ function saTestProtectedCommand(cmd) {
   if (!cmd || !/^(arm|partial|disarm)$/.test(String(cmd.logicalId || ''))
       || !/^\d+$/.test(String(cmd.id || ''))) return;
   if ($('#sectorNoPinPrompt').prop('checked') && sectorId && sectorKind==='panel') {
-    jeedom.cmd.execute({id:cmd.id,success:function(){saNotify('Commande Sector Alarm exécutée','success');},
-      error:function(err){saNotify((err&&err.message)||'Commande refusée','danger');}});
+    jeedom.cmd.execute({id:cmd.id,success:function(){saNotify('{{Commande Sector Alarm exécutée}}','success');},
+      error:function(err){saNotify((err&&err.message)||'{{Commande refusée}}','danger');}});
     return;
   }
   if (typeof window.sectoralarmPinOpen !== 'function') {
-    saNotify('Pavé PIN indisponible : rechargez cette page','danger');
+    saNotify('{{Pavé PIN indisponible : rechargez cette page}}','danger');
     return;
   }
   // The widget retrieves cmd_id through closest('.cmd[data-cmd_id]').
@@ -110,27 +110,27 @@ function saAdvancedCommand(cmdId) {
   var url='index.php?v=d&modal=cmd.configure&cmd_id='+encodeURIComponent(cmdId);
   // Jeedom 4.4+ uses jeeDialog; older Core versions use the jQuery UI modal.
   if (typeof jeeDialog !== 'undefined' && typeof jeeDialog.dialog === 'function') {
-    jeeDialog.dialog({id:'jee_modal',title:'Configuration avancée de la commande',contentUrl:url});
+    jeeDialog.dialog({id:'jee_modal',title:'{{Configuration avancée de la commande}}',contentUrl:url});
   } else if ($('#md_modal').length && typeof $('#md_modal').dialog === 'function') {
-    $('#md_modal').dialog({title:'Configuration avancée de la commande'}).load(url);
+    $('#md_modal').dialog({title:'{{Configuration avancée de la commande}}'}).load(url);
   } else {
-    saNotify('Fenêtre avancée Jeedom indisponible : rechargez la page','danger');
+    saNotify('{{Fenêtre avancée Jeedom indisponible : rechargez la page}}','danger');
   }
 }
 // Reuse the core equipment configuration dialog, never implement our own tabs.
 // The eqLogic must already have a Jeedom ID (new unsaved central units cannot open it).
 function saAdvancedEquipment(eqLogicId) {
   if (!/^\d+$/.test(String(eqLogicId || ''))) {
-    saNotify('Sauvegardez d’abord cet équipement pour accéder à sa configuration avancée','info');
+    saNotify('{{Sauvegardez d’abord cet équipement pour accéder à sa configuration avancée}}','info');
     return;
   }
   var url='index.php?v=d&modal=eqLogic.configure&eqLogic_id='+encodeURIComponent(eqLogicId);
   if (typeof jeeDialog !== 'undefined' && typeof jeeDialog.dialog === 'function') {
-    jeeDialog.dialog({id:'jee_modal',title:'Configuration avancée de l’équipement',contentUrl:url});
+    jeeDialog.dialog({id:'jee_modal',title:'{{Configuration avancée de l’équipement}}',contentUrl:url});
   } else if ($('#md_modal').length && typeof $('#md_modal').dialog === 'function') {
-    $('#md_modal').dialog({title:'Configuration avancée de l’équipement'}).load(url).dialog('open');
+    $('#md_modal').dialog({title:'{{Configuration avancée de l’équipement}}'}).load(url).dialog('open');
   } else {
-    saNotify('Fenêtre avancée Jeedom indisponible : rechargez la page','danger');
+    saNotify('{{Fenêtre avancée Jeedom indisponible : rechargez la page}}','danger');
   }
 }
 // Jeedom 4.6 orders commands with Sortable on tbody (core/js/plugin.template.js).
@@ -170,7 +170,7 @@ function saInitCommandSort(target) {
       update:function(){$(element).attr('data-sector-order-modified','1');}});
     element._sectorJqSortable=true;
   } else {
-    saNotify('Glisser-déposer indisponible : module Sortable absent','warning');
+    saNotify('{{Glisser-déposer indisponible : module Sortable absent}}','warning');
   }
 }
 // Value metadata belongs to numeric INFO commands only. Numeric counters
@@ -201,7 +201,7 @@ function saUpdateCommandValueFields(tr,c){
     opts.append($('<input type="number" step="any" class="cmdAttr form-control input-sm sa-cmd-min" placeholder="Min" title="Borne minimale">').val(min));
     opts.append($('<input type="number" step="any" class="cmdAttr form-control input-sm sa-cmd-max" placeholder="Max" title="Borne maximale">').val(max));
   }
-  if(fields.unit)opts.append($('<input class="cmdAttr form-control input-sm sa-cmd-unit" placeholder="Unité" title="Unité de mesure">').val(unit));
+  if(fields.unit)opts.append($('<input class="cmdAttr form-control input-sm sa-cmd-unit" placeholder="{{Unité}}" title="{{Unité de mesure}}">').val(unit));
   opts.toggle(fields.unit||fields.bounds);
 }
 function saCommandTable(cmds, target, eqId) {
@@ -211,11 +211,11 @@ function saCommandTable(cmds, target, eqId) {
   (cmds||[]).forEach(function(c){
     var tr=$('<tr class="cmd sector-cmd">').attr('data-cmd_id',c.id).attr('data-id',c.id);
     var orderCell=$('<td class="hidden-xs sector-cmd-order-cell">');
-    orderCell.append($('<i class="fas fa-grip-vertical sector-cmd-grip" aria-hidden="true" title="Glisser pour changer l’ordre">'));
+    orderCell.append($('<i class="fas fa-grip-vertical sector-cmd-grip" aria-hidden="true" title="{{Glisser pour changer l’ordre}}">'));
     orderCell.append($('<span>').text(c.id));
     tr.append(orderCell);
     var name=$('<input class="cmdAttr form-control input-sm sa-cmd-name roundedLeft" data-l1key="name">').val(c.name||'');
-    var icon=$('<a class="btn btn-default btn-sm roundedRight" title="Icône de la commande"><i class="fas fa-icons"></i></a>');
+    var icon=$('<a class="btn btn-default btn-sm roundedRight" title="{{Icône de la commande}}"><i class="fas fa-icons"></i></a>');
     icon.on('click',function(){saAdvancedCommand(c.id);});
     tr.append($('<td>').append($('<div class="input-group">').append(name,$('<span class="input-group-btn">').append(icon))));
     // Native Jeedom command type/subtype selectors: same markup and positioning
@@ -238,14 +238,14 @@ function saCommandTable(cmds, target, eqId) {
     });
     typeCell.on('change','.cmdAttr[data-l1key="subType"]',function(){saUpdateCommandValueFields(tr,c);});
     if(c.expectedType){typeCell.find('select.cmdAttr').prop('disabled',true);
-      if(c.type!==c.expectedType[0]||c.subType!==c.expectedType[1]) typeCell.append($('<span class="text-warning">').text('Type à réparer'));
+      if(c.type!==c.expectedType[0]||c.subType!==c.expectedType[1]) typeCell.append($('<span class="text-warning">').text('{{Type à réparer}}'));
     }
     tr.append($('<td>').append($('<code class="sector-logical-id">').text(c.logicalId||'')));
     var opts=$('<td>');
     function option(label,cls,checked){var cb=$('<input type="checkbox" class="cmdAttr">').addClass(cls).prop('checked',String(checked)==='1');return $('<label class="checkbox-inline">').append(cb,' '+label);}
-    opts.append(option('Afficher','sa-cmd-visible',c.isVisible));
-    if(c.type==='info')opts.append(option('Historiser','sa-cmd-history',c.isHistorized));
-    if(c.type==='info' && c.subType==='binary')opts.append(option('Inverser','sa-cmd-invert',c.invertBinary));
+    opts.append(option('{{Afficher}}','sa-cmd-visible',c.isVisible));
+    if(c.type==='info')opts.append(option('{{Historiser}}','sa-cmd-history',c.isHistorized));
+    if(c.type==='info' && c.subType==='binary')opts.append(option('{{Inverser}}','sa-cmd-invert',c.invertBinary));
     opts.append($('<div class="sector-cmd-value-fields" style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">'));
     saUpdateCommandValueFields(tr,c);
     tr.append(opts);
@@ -263,27 +263,27 @@ function saCommandTable(cmds, target, eqId) {
     tr.append(state);
     var actions=$('<td class="sector-cmd-actions-cell">');
     var actionGroup=$('<div class="sector-cmd-action-group">');
-    var advanced=$('<a class="btn btn-default btn-xs sector-cmd-advanced" title="Configuration avancée" aria-label="Configuration avancée"><i class="fas fa-cogs"></i></a>');
+    var advanced=$('<a class="btn btn-default btn-xs sector-cmd-advanced" title="{{Configuration avancée}}" aria-label="{{Configuration avancée}}"><i class="fas fa-cogs"></i></a>');
     advanced.on('click',function(){saAdvancedCommand(c.id);});actionGroup.append(advanced);
     if(c.type==='action') {
-    var test=$('<a class="btn btn-default btn-xs" title="Tester"><i class="fas fa-rss"></i> Tester</a>');
+    var test=$('<a class="btn btn-default btn-xs" title="{{Tester}}"><i class="fas fa-rss"></i> {{Tester}}</a>');
     test.on('click',function(){
       if(['arm','partial','disarm'].indexOf(c.logicalId)>=0){saTestProtectedCommand(c);return;}
       function executeNative(){
         jeedom.cmd.execute({id:c.id,success:function(result){
-          if(result && result.status==='skipped'){saNotify('Capture ignorée : '+result.reason,'warning');return;}
-          if(result && result.deferred){saNotify('Actualisation reportée','info');return;}
-          saNotify('Commande exécutée','success');
+          if(result && result.status==='skipped'){saNotify('{{Capture ignorée :}} '+result.reason,'warning');return;}
+          if(result && result.deferred){saNotify('{{Actualisation reportée}}','info');return;}
+          saNotify('{{Commande exécutée}}','success');
           if(c.logicalId==='camera_image_get') $('#sectorQueueSummary').trigger('sectoralarm:queueRefresh');
-        },error:function(err){saNotify((err&&err.message)||'Commande refusée','danger');}});
+        },error:function(err){saNotify((err&&err.message)||'{{Commande refusée}}','danger');}});
       }
       if(c.logicalId==='camera_images_clear'){
-        saModal('Effacer les photos archivées','Confirmer la suppression des photos de cette caméra ?',
-          [{label:'Effacer les photos',style:'btn-danger',value:'delete'}],executeNative);return;
+        saModal('{{Effacer les photos archivées}}','{{Confirmer la suppression des photos de cette caméra ?}}',
+          [{label:'{{Effacer les photos}}',style:'btn-danger',value:'delete'}],executeNative);return;
       }
       if(c.subType==='other') executeNative();
       else if(typeof jeedom.cmd.test==='function') jeedom.cmd.test({id:c.id});
-      else saNotify('Test natif indisponible pour cette commande','warning');
+      else saNotify('{{Test natif indisponible pour cette commande}}','warning');
     });actionGroup.append(test);
     }
     // Central and peripheral commands have the same native-looking delete icon.
@@ -293,19 +293,19 @@ function saCommandTable(cmds, target, eqId) {
       return (panel.devices||[]).some(function(dev){return String(dev.id)===String(eqId);});
     });
     if(isPanel || isDevice) {
-      var del=$('<a class="sector-cmd-delete" title="Supprimer cette commande" aria-label="Supprimer cette commande" role="button" tabindex="0"><i class="fas fa-minus-circle"></i></a>');
+      var del=$('<a class="sector-cmd-delete" title="{{Supprimer cette commande}}" aria-label="{{Supprimer cette commande}}" role="button" tabindex="0"><i class="fas fa-minus-circle"></i></a>');
       del.on('click keydown',function(event){
         if(event.type==='keydown' && event.key!=='Enter' && event.key!==' ') return;
         event.preventDefault();
-        saModal('Supprimer une commande',
-          'Supprimer définitivement « '+(c.name||c.logicalId)+' » et son historique ? Elle ne sera recréée que par « '+(isPanel?'Vérifier / Réparer les commandes':'Vérifier / Recréer les commandes')+' ». Les scénarios utilisant cette commande peuvent être affectés.',
-          [{label:'Supprimer la commande',style:'btn-danger',value:'delete'}],function(){
+        saModal('{{Supprimer une commande}}',
+          '{{Supprimer définitivement «}} '+(c.name||c.logicalId)+' {{» et son historique ? Elle ne sera recréée que par «}} '+(isPanel?'{{Vérifier / Réparer les commandes}}':'{{Vérifier / Recréer les commandes}}')+' {{». Les scénarios utilisant cette commande peuvent être affectés.}}',
+          [{label:'{{Supprimer la commande}}',style:'btn-danger',value:'delete'}],function(){
             del.addClass('disabled');
             $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
               data:{action:isPanel?'deletePanelCommand':'deleteDeviceCommand',operation:isPanel?'deletePanelCommand':'deleteDeviceCommand',id:eqId,cmd_id:c.id},
-              success:function(r){if(r.state==='ok'){tr.remove();saNotify('Commande supprimée','success');}
+              success:function(r){if(r.state==='ok'){tr.remove();saNotify('{{Commande supprimée}}','success');}
                 else saNotify(typeof r.result==='string'?r.result:'Suppression impossible','danger');},
-              error:function(xhr){saNotify('Erreur HTTP '+xhr.status,'danger');},
+              error:function(xhr){saNotify('{{Erreur HTTP}} '+xhr.status,'danger');},
               complete:function(){del.removeClass('disabled');}
             });
           });
@@ -328,7 +328,7 @@ function saDeviceDetails(id, container) {
   saApi('commands',id,null,function(cmds){
     box.empty();
     var table=$('<table class="table table-bordered table-condensed sector-native-cmd-table">');
-    table.append('<thead><tr><th class="hidden-xs">ID</th><th>Nom</th><th>Type</th><th>Identifiant logique</th><th>Options</th><th>État</th><th>Actions</th></tr></thead>');
+    table.append('<thead><tr><th class="hidden-xs">{{ID}}</th><th>{{Nom}}</th><th>{{Type}}</th><th>{{Identifiant logique}}</th><th>{{Options}}</th><th>{{État}}</th><th>{{Actions}}</th></tr></thead>');
     var tbody=$('<tbody>');table.append(tbody);box.append($('<div class="table-responsive">').append(table));
     saCommandTable(cmds,tbody,id);
 
@@ -351,8 +351,8 @@ function saSaveCommandTable(eqId,root,done,failed,silent){
   });
   $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
     data:{action:'saveCommands',operation:'saveCommands',id:eqId,commands:JSON.stringify(changes)},
-    success:function(r){if(r.state==='ok'){$(root).removeAttr('data-sector-order-modified');if(done)done();}else {var msg=typeof r.result==='string'?r.result:'Échec de sauvegarde';if(!silent)saMessage(msg);if(failed)failed(msg);}},
-    error:function(xhr){var msg='Erreur HTTP '+xhr.status;if(!silent)saMessage(msg);if(failed)failed(msg);}});
+    success:function(r){if(r.state==='ok'){$(root).removeAttr('data-sector-order-modified');if(done)done();}else {var msg=typeof r.result==='string'?r.result:'{{Échec de sauvegarde}}';if(!silent)saMessage(msg);if(failed)failed(msg);}},
+    error:function(xhr){var msg='{{Erreur HTTP}} '+xhr.status;if(!silent)saMessage(msg);if(failed)failed(msg);}});
 }
 // Jeedom Core 4.4+: use jeeDialog for the complete native window chrome
 // (title, maximize, resize, close and user theme). Never build a look-alike.
@@ -386,8 +386,8 @@ function saOnDialogClose(id,callback){
 }
 function saDeviceTitle(name){
   var title=$('#saDeviceDialog .jeeDialogTitle > span.title');
-  if(title.length)title.text(name||'Périphérique');
-  else $('#saDeviceDialogTitle').text(name||'Périphérique');
+  if(title.length)title.text(name||'{{Périphérique}}');
+  else $('#saDeviceDialogTitle').text(name||'{{Périphérique}}');
 }
 // A single Bootstrap/Jeedom-style modal hosts the existing device form. Moving
 // the nodes (not cloning) preserves pending changes and the per-device save handlers.
@@ -398,7 +398,7 @@ function saOpenDeviceDetails(wrap,body,device){
     // Jeedom builds and owns the header, its Maximize button and its backdrop.
     // Restore the SAME form nodes before Jeedom clears the dialog on close.
     var modal=jeeDialog.dialog({
-      id:'saDeviceDialog',title:saDialogEscape(device.name||'Périphérique'),
+      id:'saDeviceDialog',title:saDialogEscape(device.name||'{{Périphérique}}'),
       width:'min(1080px,96vw)',height:'min(82vh,820px)',top:'6vh',
       backdrop:true,setFooter:false,
       beforeClose:function(){
@@ -421,7 +421,7 @@ function saOpenDeviceDetails(wrap,body,device){
     var dialog=$('<div class="modal-dialog modal-lg" role="document">');
     var content=$('<div class="modal-content">');
     var header=$('<div class="modal-header">').append(
-      $('<button type="button" class="close" data-dismiss="modal" aria-label="Fermer">').append($('<span aria-hidden="true">').text('×')),
+      $('<button type="button" class="close" data-dismiss="modal" aria-label="{{Fermer}}">').append($('<span aria-hidden="true">').text('×')),
       $('<h4 class="modal-title" id="saDeviceDialogTitle">'));
     content.append(header,$('<div class="modal-body" id="saDeviceDialogBody">'));
     dialog.append(content);modal.append(dialog);$('body').append(modal);
@@ -449,11 +449,11 @@ function saApplyJeedomListMode(enabled){
   var devices=$('#sectorDeviceTree');
   devices.toggleClass('containerAsTable',saDeviceDisplayAsTable);
   devices.children('.sector-device-card').toggleClass('displayAsTable',saDeviceDisplayAsTable);
-  [['#bt_sectorDisplayAsTable','centrales'],['#bt_sectorDeviceDisplayAsTable','périphériques']].forEach(function(item){
+  [['#bt_sectorDisplayAsTable','{{centrales}}'],['#bt_sectorDeviceDisplayAsTable','{{périphériques}}']].forEach(function(item){
     $(item[0]).attr({
       'aria-pressed':String(saDeviceDisplayAsTable),
-      'aria-label':saDeviceDisplayAsTable?'Afficher les '+item[1]+' en icônes':'Afficher les '+item[1]+' en liste',
-      'title':saDeviceDisplayAsTable?'Afficher les '+item[1]+' en icônes':'Afficher les '+item[1]+' en liste'
+      'aria-label':saDeviceDisplayAsTable?'{{Afficher les}} '+item[1]+' {{en icônes}}':'{{Afficher les}} '+item[1]+' {{en liste}}',
+      'title':saDeviceDisplayAsTable?'{{Afficher les}} '+item[1]+' {{en icônes}}':'{{Afficher les}} '+item[1]+' {{en liste}}'
     }).find('i').toggleClass('fa-grip-lines',!saDeviceDisplayAsTable).toggleClass('fa-th-large',saDeviceDisplayAsTable);
   });
 }
@@ -480,12 +480,12 @@ function saEquipmentImagePanel(d,equipmentLabel,onImageChange){
     var currentImage=String(d.image||defaultEquipmentImage);
     var imagePanel=$('<section class="sector-device-image-panel">');
     var imageLegend=$('<legend>').append($('<i class="far fa-image" aria-hidden="true">'),' Image '+equipmentLabel);
-    var imageHint=$('<p class="text-muted">').text('Cette image est utilisée dans les vues icônes et liste de Jeedom.');
-    var imagePreview=$('<img class="sector-device-image-preview" alt="Aperçu de l’image de l’équipement">').attr('src',currentImage);
+    var imageHint=$('<p class="text-muted">').text('{{Cette image est utilisée dans les vues icônes et liste de Jeedom.}}');
+    var imagePreview=$('<img class="sector-device-image-preview" alt="{{Aperçu de l’image de l’équipement}}">').attr('src',currentImage);
     var chooseImageButton=$('<button type="button" class="btn btn-primary">').append(
-      $('<i class="far fa-images" aria-hidden="true">'),' Choisir dans la bibliothèque Jeedom');
+      $('<i class="far fa-images" aria-hidden="true">'),' {{Choisir dans la bibliothèque Jeedom}}');
     var resetImageButton=$('<button type="button" class="btn btn-link sector-device-image-reset">')
-      .text('Rétablir l’image par défaut');
+      .text('{{Rétablir l’image par défaut}}');
     var imageStatus=$('<div class="alert sector-device-image-status" role="status" aria-live="polite">').hide();
     var imageBusy=false;
     function setImageBusy(busy){
@@ -525,15 +525,15 @@ function saEquipmentImagePanel(d,equipmentLabel,onImageChange){
       function imageSucceeded(result){
         var imagePath=result&&typeof result.filepath==='string'?result.filepath:'';
         if(!imagePath || (action==='uploadImage' && imagePath===defaultEquipmentImage)){
-          imageFailed('Jeedom n’a pas renvoyé la nouvelle image de l’équipement.');
+          imageFailed('{{Jeedom n’a pas renvoyé la nouvelle image de l’équipement.}}');
           return;
         }
         updateImageView(imagePath,action==='uploadImage');
-        reportImageStatus(action==='removeImage'?'Image par défaut rétablie':'Image '+equipmentLabel+' mise à jour',false);
+        reportImageStatus(action==='removeImage'?'{{Image par défaut rétablie}}':'Image '+equipmentLabel+' {{mise à jour}}',false);
         setImageBusy(false);
       }
       function imageFailed(message){
-        reportImageStatus(message||'Erreur de mise à jour de l’image Jeedom',true);
+        reportImageStatus(message||'{{Erreur de mise à jour de l’image Jeedom}}',true);
         setImageBusy(false);
       }
       if(action==='removeImage' && typeof jeedom!=='undefined' && jeedom.eqLogic &&
@@ -553,7 +553,7 @@ function saEquipmentImagePanel(d,equipmentLabel,onImageChange){
           }
           imageSucceeded(response.result||{});
         },
-        error:function(xhr){imageFailed('Erreur Jeedom lors de la modification de l’image (HTTP '+xhr.status+')');}
+        error:function(xhr){imageFailed('{{Erreur Jeedom lors de la modification de l’image (HTTP}} '+xhr.status+')');}
       };
       if(action==='uploadImage'){
         if(!fileData || !fileName){imageFailed('Fichier image manquant');return;}
@@ -573,7 +573,7 @@ function saEquipmentImagePanel(d,equipmentLabel,onImageChange){
     chooseImageButton.on('click',function(){
       if(imageBusy)return;
       if(typeof jeedomUtils==='undefined'||typeof jeedomUtils.chooseIcon!=='function'){
-        reportImageStatus('La bibliothèque d’images native Jeedom n’est pas disponible sur cette version.',true);
+        reportImageStatus('{{La bibliothèque d’images native Jeedom n’est pas disponible sur cette version.}}',true);
         return;
       }
       jeedomUtils.chooseIcon(function(selectedHtml){
@@ -582,18 +582,18 @@ function saEquipmentImagePanel(d,equipmentLabel,onImageChange){
         var selected=$('<div>').html(selectedHtml||'').find('img').first();
         var src=String(selected.attr('src')||'');
         if(!src){
-          reportImageStatus('Sélectionnez une image dans l’onglet Images de la bibliothèque Jeedom.',true);
+          reportImageStatus('{{Sélectionnez une image dans l’onglet Images de la bibliothèque Jeedom.}}',true);
           return;
         }
         var sourceUrl;
         try { sourceUrl=new URL(src,document.baseURI); }
-        catch(e){ reportImageStatus('Chemin de l’image Jeedom invalide.',true);return; }
+        catch(e){ reportImageStatus('{{Chemin de l’image Jeedom invalide.}}',true);return; }
         // Only accept image files from the Jeedom-managed image library.
         // Fetch the image through the browser and send the binary to the native
         // eqLogic uploadImage endpoint: no guesswork about server filesystem paths.
         if(sourceUrl.origin!==window.location.origin ||
             !/(?:^|\/)data\/img\/.+\.(?:png|jpe?g|gif|svg|webp)$/i.test(sourceUrl.pathname)){
-          reportImageStatus('L’image sélectionnée ne provient pas de la bibliothèque Jeedom.',true);
+          reportImageStatus('{{L’image sélectionnée ne provient pas de la bibliothèque Jeedom.}}',true);
           return;
         }
         var fileName;
@@ -605,14 +605,14 @@ function saEquipmentImagePanel(d,equipmentLabel,onImageChange){
           if(!response.ok)throw new Error('Image Jeedom inaccessible (HTTP '+response.status+')');
           var contentType=response.headers.get('Content-Type')||'';
           if(contentType && !/^(image\/|application\/octet-stream)/i.test(contentType))
-            throw new Error('La bibliothèque Jeedom ne renvoie pas un fichier image.');
+            throw new Error('{{La bibliothèque Jeedom ne renvoie pas un fichier image.}}');
           return response.blob();
         }).then(function(blob){
           if(!blob.size || blob.size>5000000)
-            throw new Error('Image vide ou supérieure à la limite Jeedom de 5 Mo.');
+            throw new Error('{{Image vide ou supérieure à la limite Jeedom de 5 Mo.}}');
           nativeImageRequest('uploadImage',blob,fileName);
         }).catch(function(error){
-          reportImageStatus((error&&error.message)||'Impossible de lire l’image sélectionnée.',true);
+          reportImageStatus((error&&error.message)||'{{Impossible de lire l’image sélectionnée.}}',true);
           setImageBusy(false);
         });
       },{img:true});
@@ -626,7 +626,7 @@ function saEquipmentImagePanel(d,equipmentLabel,onImageChange){
       $('<div class="sector-device-image-preview-wrap">').append(imagePreview),
       $('<div class="sector-device-image-actions">').append(chooseImageButton,resetImageButton),
       imageStatus,
-      $('<small class="text-muted">').text('Choix appliqué immédiatement à cet équipement par Jeedom.'));
+      $('<small class="text-muted">').text('{{Choix appliqué immédiatement à cet équipement par Jeedom.}}'));
     updateImageView(currentImage,d.has_custom_image);
     return imagePanel;
 }
@@ -637,10 +637,10 @@ function saRenderDeviceTree(tree) {
   var root=$('#sectorDeviceTree').empty();
   $('#sectorDeviceBulkTools').hide();
   $('#sectorBulkObject').val('__choose__');
-  if(!tree){root.text('Aucun périphérique associé à cet équipement.');return;}
-  if(!tree.devices||!tree.devices.length){root.text('Aucun périphérique découvert pour cette centrale.');return;}
+  if(!tree){root.text('{{Aucun périphérique associé à cet équipement.}}');return;}
+  if(!tree.devices||!tree.devices.length){root.text('{{Aucun périphérique découvert pour cette centrale.}}');return;}
   $('#sectorDeviceBulkTools').show();
-  $('#sectorBulkScope').text('Actions limitées aux '+tree.devices.length+' périphérique(s) de « '+tree.name+' ». Les autres installations et les commandes sont conservées.');
+  $('#sectorBulkScope').text('{{Actions limitées aux}} '+tree.devices.length+' {{périphériques de «}} '+tree.name+' {{». Les autres installations et les commandes sont conservées.}}');
   tree.devices.forEach(function(d){
     var wrap=$('<div class="sector-device sector-device-card eqLogicDisplayCard cursor" role="button" tabindex="0">')
       .attr('data-device-id',String(d.id)).attr('data-eqLogic_id',String(d.id)).attr('data-device-search',(d.name||'')+' '+(d.kind||'')+' '+(d.remote_name||''));
@@ -670,9 +670,9 @@ function saRenderDeviceTree(tree) {
     // The API name remains available through the sector_name info command.
     // Le nom Jeedom est éditable dans Paramètres et enregistré avec les autres réglages.
     var localName=$('<input type="text" class="form-control input-sm sa-device-name" maxlength="190" autocomplete="off">')
-      .val(d.name||'').attr('aria-label','Nom du périphérique');
+      .val(d.name||'').attr('aria-label','{{Nom du périphérique}}');
     var nameRow=$('<div class="sector-device-name-row">')
-      .append($('<label>').text('Nom ').append(localName));
+      .append($('<label>').text('{{Nom}} ').append(localName));
     var restoreRequested=false;
     var options=$('<div class="sector-device-options">');
     var object=$('<select class="form-control input-sm sa-device-object">').append($('<option value="">').text('Aucun objet'));
@@ -690,8 +690,8 @@ function saRenderDeviceTree(tree) {
       categoryInputs[key]=checkbox;
       categoryChoices.append($('<label class="checkbox-inline">').append(checkbox,' '+String(cat.name||key)));
     });
-    categoryRow.append($('<span class="sector-device-category-title">').text('Catégorie'),categoryChoices);
-    categoryRow.append($('<small class="text-muted sector-device-primary-category-help">').text('Couleur de la tuile : catégorie principale Jeedom (première catégorie active).'));
+    categoryRow.append($('<span class="sector-device-category-title">').text('{{Catégorie}}'),categoryChoices);
+    categoryRow.append($('<small class="text-muted sector-device-primary-category-help">').text('{{Couleur de la tuile : catégorie principale Jeedom (première catégorie active).}}'));
     function selectedCategories(){
       var result={};
       Object.keys(categoryInputs).forEach(function(key){result[key]=categoryInputs[key].prop('checked')?1:0;});
@@ -700,16 +700,16 @@ function saRenderDeviceTree(tree) {
     var visible=$('<input type="checkbox" class="sa-device-visible">').prop('checked',String(d.isVisible)==='1');
     var enabled=$('<input type="checkbox" class="sa-device-enabled">').prop('checked',String(d.isEnable)==='1');
     updateHeading();
-    var advanced=$('<button type="button" class="btn btn-default btn-sm" title="Configuration avancée native Jeedom">')
-      .append($('<i class="fas fa-cogs" aria-hidden="true">'),' Configuration avancée');
+    var advanced=$('<button type="button" class="btn btn-default btn-sm" title="{{Configuration avancée native Jeedom}}">')
+      .append($('<i class="fas fa-cogs" aria-hidden="true">'),' {{Configuration avancée}}');
     advanced.on('click',function(){saAdvancedEquipment(d.id);});
-    var save=$('<button type="button" class="btn btn-success btn-sm">').append($('<i class="fas fa-check-circle" aria-hidden="true">'),' Sauvegarder');
-    var refresh=$('<button type="button" class="btn btn-info btn-sm">').text('Rafraîchir');
+    var save=$('<button type="button" class="btn btn-success btn-sm">').append($('<i class="fas fa-check-circle" aria-hidden="true">'),' {{Sauvegarder}}');
+    var refresh=$('<button type="button" class="btn btn-info btn-sm">').text('{{Rafraîchir}}');
     var reset=$('<button type="button" class="btn btn-warning btn-sm">')
-      .append($('<i class="fas fa-redo">'),' Vérifier / Recréer les commandes');
-    var resetHelp=$('<i class="fas fa-question-circle tooltips" tabindex="0" role="img" aria-label="Aide sur la vérification des commandes">')
-      .attr('title','Recrée les commandes manquantes et répare leurs types, sans supprimer les commandes existantes ni leurs historiques. Les anciennes commandes déjà supprimées reçoivent un nouvel identifiant.');
-    var remove=$('<button type="button" class="btn btn-danger btn-sm">').append($('<i class="fas fa-minus-circle" aria-hidden="true">'),' Supprimer');
+      .append($('<i class="fas fa-redo">'),' {{Vérifier / Recréer les commandes}}');
+    var resetHelp=$('<i class="fas fa-question-circle tooltips" tabindex="0" role="img" aria-label="{{Aide sur la vérification des commandes}}">')
+      .attr('title','{{Recrée les commandes manquantes et répare leurs types, sans supprimer les commandes existantes ni leurs historiques. Les anciennes commandes déjà supprimées reçoivent un nouvel identifiant.}}');
+    var remove=$('<button type="button" class="btn btn-danger btn-sm">').append($('<i class="fas fa-minus-circle" aria-hidden="true">'),' {{Supprimer}}');
     // The photo cleanup panel is opt-in by actual local archive content.
     // Keep it hidden while the count is unknown, including on HTTP errors.
     var photoCleanup=null;
@@ -730,19 +730,19 @@ function saRenderDeviceTree(tree) {
     }
     if(d.kind==='camera') {
       var clearPhotos=$('<button type="button" class="btn btn-danger btn-sm">')
-        .append($('<i class="fas fa-trash-alt" aria-hidden="true">'),' Effacer les photos de cette caméra');
+        .append($('<i class="fas fa-trash-alt" aria-hidden="true">'),' {{Effacer les photos de cette caméra}}');
       clearPhotos.on('click',function(){
         if(clearPhotos.prop('disabled'))return;
-        var dialogBody=saModal('Supprimer les photos de cette caméra',
-          'Supprimer définitivement toutes les photos archivées localement pour « '+d.name+' » ? Les photos Sector Alarm distantes ne sont pas affectées.',
-          [{label:'Effacer toutes les photos',style:'btn-danger',value:'delete'}],function(choice){
+        var dialogBody=saModal('{{Supprimer les photos de cette caméra}}',
+          '{{Supprimer définitivement toutes les photos archivées localement pour «}} '+d.name+' {{» ? Les photos Sector Alarm distantes ne sont pas affectées.}}',
+          [{label:'{{Effacer toutes les photos}}',style:'btn-danger',value:'delete'}],function(choice){
             if(choice!=='delete' || clearPhotos.prop('disabled'))return;
             clearPhotos.prop('disabled',true);
             function eraseCameraPhotos(){
               $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
                 data:{action:'clearCameraPhotos',operation:'clearCameraPhotos',id:d.id,confirm:'DELETE'},
-                success:function(r){if(r.state==='ok'){saNotify((r.result.deleted||0)+' photo(s) supprimée(s)','success');refreshCameraPhotoSection();}else saMessage(r.result||'Erreur de suppression');},
-                error:function(x){saMessage('Erreur HTTP '+x.status);},complete:function(){clearPhotos.prop('disabled',false);}
+                success:function(r){if(r.state==='ok'){saNotify((r.result.deleted||0)+' {{photo(s) supprimée(s)}}','success');refreshCameraPhotoSection();}else saMessage(r.result||'{{Erreur de suppression}}');},
+                error:function(x){saMessage('{{Erreur HTTP}} '+x.status);},complete:function(){clearPhotos.prop('disabled',false);}
               });
             }
             if(!downloadCameraCheckbox.prop('checked')){eraseCameraPhotos();return;}
@@ -751,42 +751,42 @@ function saRenderDeviceTree(tree) {
               method:'POST',credentials:'same-origin',
               headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:form.toString()
             }).then(function(response){
-              if(!response.ok)return response.text().then(function(msg){throw new Error(msg||('Erreur HTTP '+response.status));});
+              if(!response.ok)return response.text().then(function(msg){throw new Error(msg||('{{Erreur HTTP}} '+response.status));});
               if((response.headers.get('Content-Type')||'').indexOf('application/zip')<0)
-                throw new Error('La réponse ne contient pas une archive ZIP');
+                throw new Error('{{La réponse ne contient pas une archive ZIP}}');
               return response.blob();
             }).then(function(blob){
               saDownloadPhotoBlob(blob,'sectoralarm_photos_camera_'+d.id+'.zip');
-              saModal('Confirmer l’effacement des photos de cette caméra',
-                'Le téléchargement du ZIP de « '+d.name+' » a été lancé. Vérifiez qu’il est bien enregistré avant de supprimer ses photos locales.',
-                [{label:'J’ai enregistré le ZIP : effacer les photos',style:'btn-danger',value:'confirmed'}],
+              saModal('{{Confirmer l’effacement des photos de cette caméra}}',
+                '{{Le téléchargement du ZIP de «}} '+d.name+' {{» a été lancé. Vérifiez qu’il est bien enregistré avant de supprimer ses photos locales.}}',
+                [{label:'{{J’ai enregistré le ZIP : effacer les photos}}',style:'btn-danger',value:'confirmed'}],
                 function(value){if(value==='confirmed')eraseCameraPhotos();else clearPhotos.prop('disabled',false);},
                 function(){clearPhotos.prop('disabled',false);});
-            }).catch(function(error){saMessage('Photos conservées : '+error.message);clearPhotos.prop('disabled',false);});
+            }).catch(function(error){saMessage('{{Photos conservées :}} '+error.message);clearPhotos.prop('disabled',false);});
           });
         var downloadCameraCheckbox=$('<input type="checkbox">');
         dialogBody.append($('<div class="checkbox">').append(
-          $('<label class="checkbox-inline">').append(downloadCameraCheckbox,' Télécharger les photos avant effacement')));
+          $('<label class="checkbox-inline">').append(downloadCameraCheckbox,' {{Télécharger les photos avant effacement}}')));
       });
     }
 
-    var topActions=$('<div class="sector-device-top-actions" aria-label="Actions du périphérique">')
-      .append($('<div class="btn-group sector-native-action-group" role="group" aria-label="Actions du périphérique">').append(advanced,save,remove));
+    var topActions=$('<div class="sector-device-top-actions" aria-label="{{Actions du périphérique}}">')
+      .append($('<div class="btn-group sector-native-action-group" role="group" aria-label="{{Actions du périphérique}}">').append(advanced,save,remove));
     var objectRow=$('<div class="sector-device-object-row">')
-      .append($('<label>').text('Objet parent ').append(object));
+      .append($('<label>').text('{{Objet parent}} ').append(object));
     var togglesRow=$('<div class="sector-device-toggles">')
-      .append($('<label class="checkbox-inline">').append(enabled,' Activer'))
-      .append($('<label class="checkbox-inline">').append(visible,' Visible'));
+      .append($('<label class="checkbox-inline">').append(enabled,' {{Activer}}'))
+      .append($('<label class="checkbox-inline">').append(visible,' {{Visible}}'));
     options.append(nameRow,objectRow,categoryRow,togglesRow);
-    var imagePanel=saEquipmentImagePanel(d,'du périphérique',function(path){wrap.children('img').first().attr('src',path);});
+    var imagePanel=saEquipmentImagePanel(d,'{{du périphérique}}',function(path){wrap.children('img').first().attr('src',path);});
     var commandTools=$('<div class="sector-device-command-tools">').append(refresh,reset,resetHelp);
     // La modale enregistre uniquement le périphérique actuellement ouvert.
     // Do not reload command rows: doing so could discard in-progress edits.
     function saveThisDevice(done,failed,silent){
-      if(save.prop('disabled')){if(failed)failed('Sauvegarde déjà en cours');return;}
+      if(save.prop('disabled')){if(failed)failed('{{Sauvegarde déjà en cours}}');return;}
       var pendingName=String(localName.val()||'').trim();
       if(!pendingName || pendingName.length>190){
-        var invalidName='Le nom du périphérique est requis (190 caractères maximum)';
+        var invalidName='{{Le nom du périphérique est requis (190 caractères maximum)}}';
         if(!silent)saMessage(invalidName);
         if(failed)failed(invalidName);
         return;
@@ -797,7 +797,7 @@ function saRenderDeviceTree(tree) {
           object_id:object.val(),categories:JSON.stringify(selectedCategories()),isVisible:visible.prop('checked')?1:0,isEnable:enabled.prop('checked')?1:0},
         success:function(r){
           if(r.state!=='ok'){
-            var message=typeof r.result==='string'?r.result:'Erreur de sauvegarde';
+            var message=typeof r.result==='string'?r.result:'{{Erreur de sauvegarde}}';
             save.prop('disabled',false);
             if(!silent)saMessage(message);
             if(failed)failed(message);
@@ -810,32 +810,32 @@ function saRenderDeviceTree(tree) {
           var rows=commandsPane.find('.sector-device-details tbody');
           if(!rows.length){
             save.prop('disabled',false);
-            if(!silent)saNotify('Périphérique sauvegardé (commandes non chargées)','success');
+            if(!silent)saNotify('{{Périphérique sauvegardé (commandes non chargées)}}','success');
             if(done)done();
             return;
           }
           saSaveCommandTable(d.id,rows,function(){
             save.prop('disabled',false);
-            if(!silent)saNotify('Périphérique et commandes sauvegardés','success');
+            if(!silent)saNotify('{{Périphérique et commandes sauvegardés}}','success');
             if(done)done();
           },function(message){
             save.prop('disabled',false);
-            if(failed)failed(message||'Échec de sauvegarde des commandes');
+            if(failed)failed(message||'{{Échec de sauvegarde des commandes}}');
           },silent);
         },error:function(x){
           save.prop('disabled',false);
-          var message='Erreur HTTP '+x.status;
+          var message='{{Erreur HTTP}} '+x.status;
           if(!silent)saMessage(message);
           if(failed)failed(message);
         }
       });
     }
     save.on('click',function(){saveThisDevice();});
-    refresh.on('click',function(){saApi('refreshDevice',d.id,null,function(){saNotify('Périphérique actualisé','success');commandsPane.find('.sector-device-details').remove();saDeviceDetails(d.id,commandsPane);});});
+    refresh.on('click',function(){saApi('refreshDevice',d.id,null,function(){saNotify('{{Périphérique actualisé}}','success');commandsPane.find('.sector-device-details').remove();saDeviceDetails(d.id,commandsPane);});});
     reset.on('click',function(){
-      saModal('Vérifier / Recréer les commandes',
-        'Vérifier les commandes de « '+d.name+' » et recréer les commandes manquantes selon son type et les capacités déjà connues ? Les commandes existantes, leurs identifiants et historiques seront conservés. Un rafraîchissement ciblé complétera les mesures si l’API est disponible.',
-        [{label:'Vérifier / Recréer',style:'btn-warning',value:'reset'}],function(){
+      saModal('{{Vérifier / Recréer les commandes}}',
+        '{{Vérifier les commandes de «}} '+d.name+' {{» et recréer les commandes manquantes selon son type et les capacités déjà connues ? Les commandes existantes, leurs identifiants et historiques seront conservés. Un rafraîchissement ciblé complétera les mesures si l’API est disponible.}}',
+        [{label:'{{Vérifier / Recréer}}',style:'btn-warning',value:'reset'}],function(){
           reset.prop('disabled',true);
           $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
             data:{action:'resetDeviceCommands',operation:'resetDeviceCommands',id:d.id},
@@ -844,23 +844,23 @@ function saRenderDeviceTree(tree) {
                 var result=r.result||{};
                 commandsPane.find('.sector-device-details').remove();
                 saDeviceDetails(d.id,commandsPane);
-                var msg='Commandes : '+(result.created||0)+' recréées, '+(result.corrected||0)+' réparées, '+(result.unchanged||0)+' conformes';
+                var msg='{{Commandes :}} '+(result.created||0)+' {{recréées,}} '+(result.corrected||0)+' {{réparées,}} '+(result.unchanged||0)+ ' {{conformes}}';
                 var complete=result.refresh==='ok';
-                if(!complete)msg+=' — complément API '+(result.refresh==='deferred'?'reporté':'indisponible')+' ; utilisez Rafraîchir dès que possible.';
+                if(!complete)msg+=' {{— complément API}} '+(result.refresh==='deferred'?'{{reporté}}':'{{indisponible}}')+' {{; utilisez Rafraîchir dès que possible.}}';
                 saNotify(msg,complete?'success':'warning');
-              } else saNotify(typeof r.result==='string'?r.result:'Réparation impossible','danger');
+              } else saNotify(typeof r.result==='string'?r.result:'{{Réparation impossible}}','danger');
             },
-            error:function(xhr){saNotify('Erreur HTTP '+xhr.status+' : réparation des commandes incomplète','danger');},
+            error:function(xhr){saNotify('{{Erreur HTTP}} '+xhr.status+' {{: réparation des commandes incomplète}}','danger');},
             complete:function(){reset.prop('disabled',false);}
           });
         });
     });
     remove.on('click',function(){
-      saModal('Supprimer un périphérique', 'Que souhaitez-vous faire avec « '+d.name+' » ?', [
-        {label:'Supprimer et autoriser la redécouverte',style:'btn-primary',value:0},
-        {label:'Supprimer et exclure des découvertes',style:'btn-danger',value:1}
+      saModal('{{Supprimer un périphérique}}', 'Que souhaitez-vous faire avec « '+d.name+' » ?', [
+        {label:'{{Supprimer et autoriser la redécouverte}}',style:'btn-primary',value:0},
+        {label:'{{Supprimer et exclure des découvertes}}',style:'btn-danger',value:1}
       ],function(exclude){
-        $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',data:{action:'deleteDevice',operation:'deleteDevice',id:d.id,exclude:exclude},success:function(r){if(r.state==='ok'){saNotify('Périphérique supprimé','success');saCloseDialog('saDeviceDialog');wrap.remove();}else saMessage(r.result||'Erreur de suppression');},error:function(x){saMessage('Erreur HTTP '+x.status);}});
+        $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',data:{action:'deleteDevice',operation:'deleteDevice',id:d.id,exclude:exclude},success:function(r){if(r.state==='ok'){saNotify('{{Périphérique supprimé}}','success');saCloseDialog('saDeviceDialog');wrap.remove();}else saMessage(r.result||'{{Erreur de suppression}}');},error:function(x){saMessage('{{Erreur HTTP}} '+x.status);}});
       });
     });
     // Sous-onglets locaux, limités à cette fiche périphérique : mêmes classes visuelles
@@ -868,9 +868,9 @@ function saRenderDeviceTree(tree) {
     var tabBase='sectorDevice'+String(d.id).replace(/[^a-zA-Z0-9_-]/g,'_');
     var tabs=$('<ul class="nav nav-tabs sector-device-tabs" role="tablist">');
     var paramsLink=$('<a href="#" role="tab" aria-selected="true">')
-      .append($('<i class="fas fa-cog" aria-hidden="true">'),' Paramètres');
+      .append($('<i class="fas fa-cog" aria-hidden="true">'),' {{Paramètres}}');
     var commandsLink=$('<a href="#" role="tab" aria-selected="false">')
-      .append($('<i class="fas fa-list-alt" aria-hidden="true">'),' Commandes');
+      .append($('<i class="fas fa-list-alt" aria-hidden="true">'),' {{Commandes}}');
     var paramsTab=$('<li class="active" role="presentation">').append(paramsLink);
     var commandsTab=$('<li role="presentation">').append(commandsLink);
     tabs.append(paramsTab,commandsTab);
@@ -902,10 +902,10 @@ function saRenderDeviceTree(tree) {
     if(d.kind==='camera') {
       photoCleanup=$('<div class="sector-device-photo-cleanup" style="display:none">');
       var photoDescription=$('<div class="sector-device-photo-cleanup-description">')
-        .append($('<strong>').text('Gestion des photos archivées'))
-        .append($('<small class="text-muted">').text('Efface uniquement les photos stockées localement pour cette caméra, sans supprimer les photos sur Sector Alarm.'));
+        .append($('<strong>').text('{{Gestion des photos archivées}}'))
+        .append($('<small class="text-muted">').text('{{Efface uniquement les photos stockées localement pour cette caméra, sans supprimer les photos sur Sector Alarm.}}'));
       // Reuse the existing guarded clearCameraPhotos handler and confirmation dialog.
-      clearPhotos.empty().append($('<i class="fas fa-trash-alt" aria-hidden="true">'),' Effacer les photos');
+      clearPhotos.empty().append($('<i class="fas fa-trash-alt" aria-hidden="true">'),' {{Effacer les photos}}');
       photoCleanup.append(photoDescription,clearPhotos);
       paramsPane.append(photoCleanup);
     }
@@ -924,10 +924,10 @@ function saRenderDeviceTree(tree) {
 // Persist all changes on the server using a single selected parent-panel ID.
 // The server independently verifies both the Jeedom parent and remote PanelId.
 function saBulkDevices(mode,value){
-  if(!sectorId || sectorKind!=='panel') {saNotify('Sélectionnez une centrale','danger');return;}
+  if(!sectorId || sectorKind!=='panel') {saNotify('{{Sélectionnez une centrale}}','danger');return;}
   var panelId=String(sectorId);
   var tree=(window.sectorTree||[]).find(function(t){return String(t.id)===panelId;});
-  if(!tree || !tree.devices || !tree.devices.length){saNotify('Aucun périphérique dans cette installation','info');return;}
+  if(!tree || !tree.devices || !tree.devices.length){saNotify('{{Aucun périphérique dans cette installation}}','info');return;}
   $('.sector-bulk-action').prop('disabled',true);
   $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
     data:{action:'bulkUpdateDevices',operation:'bulkUpdateDevices',id:panelId,mode:mode,value:value},
@@ -964,16 +964,16 @@ function saBulkDevices(mode,value){
         });
       }
       var conflicts=result.conflicts||[], failures=result.failed||[];
-      var msg=(result.total||0)+' périphérique(s) : '+(result.updated||0)+' déplacé(s)/modifié(s), '+
-        (result.unchanged||0)+' déjà conforme(s), '+conflicts.length+' conflit(s), '+failures.length+' échec(s)';
+      var msg=(result.total||0)+' {{périphérique(s) :}} '+(result.updated||0)+' {{déplacé(s)/modifié(s),}} '+
+        (result.unchanged||0)+' {{déjà conforme(s),}} '+conflicts.length+' conflit(s), '+failures.length+' {{échec(s)}}';
       if(conflicts.length){
-        msg+=' — non déplacés (nom déjà présent dans l’objet cible) : '+
+        msg+=' {{— non déplacés (nom déjà présent dans l’objet cible) :}} '+
           conflicts.map(function(c){return c.name+' (#'+c.id+')';}).join(', ');
       }
-      if(failures.length) msg+=' — échecs : '+failures.map(function(f){return '#'+f.id;}).join(', ');
+      if(failures.length) msg+=' {{— échecs :}} '+failures.map(function(f){return '#'+f.id;}).join(', ');
       saNotify(msg,(conflicts.length||failures.length)?'warning':'success');
     },
-    error:function(xhr){saNotify('Modification groupée impossible (HTTP '+xhr.status+')','danger');},
+    error:function(xhr){saNotify('{{Modification groupée impossible (HTTP}} '+xhr.status+')','danger');},
     complete:function(){$('.sector-bulk-action').prop('disabled',false);}
   });
 }
@@ -981,7 +981,7 @@ $('#bt_sectorShowDevices').on('click',function(){saBulkDevices('visibility','1')
 $('#bt_sectorHideDevices').on('click',function(){saBulkDevices('visibility','0');});
 $('#bt_sectorApplyBulkObject').on('click',function(){
   var chosen=String($('#sectorBulkObject').val());
-  if(chosen==='__choose__'){saNotify('Choisissez d’abord un objet parent','info');return;}
+  if(chosen==='__choose__'){saNotify('{{Choisissez d’abord un objet parent}}','info');return;}
   saBulkDevices('object',chosen);
 });
 // Keep Jeedom object hierarchy indentation in the open list, not in the selected label.
@@ -1011,8 +1011,8 @@ $('#sectorDisableDevices').on('change',saUpdateDevicesTabVisibility);
 // Keep the creation form limited to the seven essential setup fields.
 // Commands and devices become available only after the first successful save.
 function saSetPanelCreationMode(creating) {
-  $('#sectorDisableDevicesLabel').text(creating?'Désactiver la découverte des périphériques':'Désactiver les périphériques');
-  $('#sectorDisableDevicesCaption').text(creating?'Centrale seule : ne pas découvrir les périphériques':'Désactiver les périphériques de cette centrale');
+  $('#sectorDisableDevicesLabel').text(creating?'{{Désactiver la découverte des périphériques}}':'{{Désactiver les périphériques}}');
+  $('#sectorDisableDevicesCaption').text(creating?'{{Centrale seule : ne pas découvrir les périphériques}}':'{{Désactiver les périphériques de cette centrale}}');
   $('#sectorEqTab .sector-advanced-setting').toggle(!creating);
   if(creating)$('#sectorPanelImageHost').empty().hide();
   $('#sectorCommandsTabNav').toggle(!creating);
@@ -1024,7 +1024,7 @@ function saSetPanelCreationMode(creating) {
 // Affichage en texte simple : le champ Jeedom caché reste la source de vérité.
 function saUpdatePanelIdDisplay(){
   var value=String($('#sectorEqTab .eqLogicAttr[data-l2key="panel_id"]').val()||'').trim();
-  $('#sectorPanelIdDisplay').text(value||'Non attribué (découverte nécessaire)');
+  $('#sectorPanelIdDisplay').text(value||'{{Non attribué (découverte nécessaire)}}');
 }
 // Show the global ZIP download only if this installation really has local photos.
 // The server counts photographs across the central's archive namespace, including
@@ -1075,21 +1075,21 @@ function sectorSelect(id) {
     $('#sectorNoPinPrompt').prop('checked',false);$('#sectorStoredPin').val('');saPinModeToggle();
     saRefreshPanelPhotoDownloadButton(id);
     if(sectorKind==='panel'){
-      saApi('accountStatus',id,null,function(a){if(epoch!==sectorSelectionEpoch)return;$('#sectorEmail').val(a.email||'');$('#sectorPassword').attr('placeholder',a.hasPassword?'Saisir le mot de passe (vide : inchangé)':'Saisir le mot de passe');$('#sectorNoPinPrompt').prop('checked',!!a.noPinPrompt);$('#sectorStoredPin').val('').attr('placeholder',a.hasStoredPin?'PIN sécurisé enregistré — laisser vide pour conserver':'PIN requis (4 à 10 chiffres)');saPinModeToggle();});
+      saApi('accountStatus',id,null,function(a){if(epoch!==sectorSelectionEpoch)return;$('#sectorEmail').val(a.email||'');$('#sectorPassword').attr('placeholder',a.hasPassword?'{{Saisir le mot de passe (vide : inchangé)}}':'Saisir le mot de passe');$('#sectorNoPinPrompt').prop('checked',!!a.noPinPrompt);$('#sectorStoredPin').val('').attr('placeholder',a.hasStoredPin?'{{PIN sécurisé enregistré — laisser vide pour conserver}}':'{{PIN requis (4 à 10 chiffres)}}');saPinModeToggle();});
       saExcludedDevices(id);
     }
     $('#bt_removeSector').show();$('#bt_advancedSector').show().prop('disabled',false);$('#bt_repairSectorCommands').prop('disabled',sectorKind!=='panel');
     var tree=(window.sectorTree||[]).find(function(x){return String(x.id)===String(id);});
     if(tree && sectorKind==='panel'){
       var imageHost=$('#sectorPanelImageHost');
-      imageHost.empty().append(saEquipmentImagePanel(tree,'de la centrale',function(path){
+      imageHost.empty().append(saEquipmentImagePanel(tree,'{{de la centrale}}',function(path){
         $('.sector-card').filter(function(){return String($(this).attr('data-id'))===String(tree.id);})
           .children('img.sector-card-icon').attr('src',path);
       })).show();
     }
     saRenderDeviceTree(tree);
     saCommands(id);
-  },error:function(e){saMessage((e&&e.message)||'Erreur de lecture');}});
+  },error:function(e){saMessage((e&&e.message)||'{{Erreur de lecture}}');}});
 }
 $('.sectorSelect').on('click',function(){sectorSelect($(this).data('id'));});
 $('#sectorBack').on('click',function(event){event.preventDefault();++sectorSelectionEpoch;sectorId=null;$('#bt_sectorDownloadPanelPhotos').hide();$('.sectorEdit').hide();$('#sectorDeviceBulkTools').hide();$('.sector-card').removeClass('sector-active');});
@@ -1115,7 +1115,7 @@ $('#bt_addSector').on('click',function(event){
   ++sectorSelectionEpoch;sectorId=null;sectorKind='panel';$('#bt_sectorDownloadPanelPhotos').hide();
   $('.sectorEdit').show();$('.sector-card').removeClass('sector-active');
   $('#bt_advancedSector').hide().prop('disabled',true);$('#bt_repairSectorCommands').prop('disabled',true);
-  $('#sectorMessage').hide();saClearPanelFieldError();$('#sectorSelectedName').text('Nouvelle centrale');
+  $('#sectorMessage').hide();saClearPanelFieldError();$('#sectorSelectedName').text('{{Nouvelle centrale}}');
   // Reset the previous equipment ID and every editable field before creating a new one.
   $('#sectorEqTab form')[0].reset();
   $('#sectorPanelCategoryInputs .sa-panel-category').prop('checked',false);
@@ -1141,13 +1141,13 @@ $('#sectorNoPinPrompt').on('change',saPinModeToggle);
 $('#bt_saveSector').on('click',function(){
   saClearPanelFieldError();
   var eq=$('#sectorEqTab').getValues('.eqLogicAttr')[0]||{};
-  var name=String(eq.name||'').trim();if(!name){saPanelValidationError('#sectorEqTab .eqLogicAttr[data-l1key="name"]','Renseignez un nom pour la centrale.');return;}
-  if(!sectorId&&!String($('#sectorEmail').val()||'').trim()){saPanelValidationError('#sectorEmail','Adresse email Sector Alarm obligatoire : renseignez ce champ avant de sauvegarder.');return;}
-  if(!sectorId&&$('#sectorEmail')[0] && !$('#sectorEmail')[0].checkValidity()){saPanelValidationError('#sectorEmail','Adresse email Sector Alarm invalide : vérifiez son format.');return;}
-  if(!sectorId&&!$('#sectorPassword').val()){saPanelValidationError('#sectorPassword','Mot de passe Sector Alarm obligatoire pour une nouvelle centrale.');return;}
+  var name=String(eq.name||'').trim();if(!name){saPanelValidationError('#sectorEqTab .eqLogicAttr[data-l1key="name"]','{{Renseignez un nom pour la centrale.}}');return;}
+  if(!sectorId&&!String($('#sectorEmail').val()||'').trim()){saPanelValidationError('#sectorEmail','{{Adresse email Sector Alarm obligatoire : renseignez ce champ avant de sauvegarder.}}');return;}
+  if(!sectorId&&$('#sectorEmail')[0] && !$('#sectorEmail')[0].checkValidity()){saPanelValidationError('#sectorEmail','{{Adresse email Sector Alarm invalide : vérifiez son format.}}');return;}
+  if(!sectorId&&!$('#sectorPassword').val()){saPanelValidationError('#sectorPassword','{{Mot de passe Sector Alarm obligatoire pour une nouvelle centrale.}}');return;}
   var noPin=$('#sectorNoPinPrompt').prop('checked');
   var savedPin=$('#sectorStoredPin').val();
-  if(noPin && savedPin && !/^\d{4,10}$/.test(savedPin)){saPanelValidationError('#sectorStoredPin','Le code PIN doit comporter 4 à 10 chiffres.');return;}
+  if(noPin && savedPin && !/^\d{4,10}$/.test(savedPin)){saPanelValidationError('#sectorStoredPin','{{Le code PIN doit comporter 4 à 10 chiffres.}}');return;}
   // Categories are an advanced option: never submit them while creating a panel.
   var panelCategories={};
   if(sectorId){
@@ -1162,13 +1162,13 @@ $('#bt_saveSector').on('click',function(){
   if(saveButton.prop('disabled'))return;
   saveButton.prop('disabled',true);
   var originalId=sectorId;
-  saMessage('Sauvegarde en cours...');
+  saMessage('{{Sauvegarde en cours...}}');
   function saveFailed(message){saveButton.prop('disabled',false);saPanelSaveError(message);}
   $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
     data:{action:'save',operation:'save',equipment:JSON.stringify(payload)},
     success:function(r){
       if(r.state!=='ok'){
-        var error=typeof r.result==='string'?r.result:'Échec de sauvegarde';
+        var error=typeof r.result==='string'?r.result:'{{Échec de sauvegarde}}';
         saveButton.prop('disabled',false);
         if(/porte déjà le nom|nom de la centrale est obligatoire/i.test(error)){
           saPanelValidationError('#sectorEqTab .eqLogicAttr[data-l1key="name"]',error);
@@ -1177,22 +1177,22 @@ $('#bt_saveSector').on('click',function(){
       }
       if(r.result && r.result.authenticationValidated===false){
         saveButton.prop('disabled',false);
-        if(!originalId){try{sessionStorage.setItem('sectoralarmSaveWarning','Paramètres sauvegardés ; connexion Sector Alarm non validée. Les tâches automatiques restent suspendues.');}catch(e){}location.reload();return;}
+        if(!originalId){try{sessionStorage.setItem('sectoralarmSaveWarning','{{Paramètres sauvegardés ; connexion Sector Alarm non validée. Les tâches automatiques restent suspendues.}}');}catch(e){}location.reload();return;}
         $('#sectorPassword,#sectorStoredPin').val('');
-        saPanelSaveError('Paramètres sauvegardés. '+(r.result.authenticationError||'Connexion Sector Alarm non validée.')+' Les tâches automatiques restent suspendues pour cette centrale.');
-        saNotify('Paramètres sauvegardés ; connexion Sector Alarm non validée.','warning');
+        saPanelSaveError('{{Paramètres sauvegardés.}} '+(r.result.authenticationError||'{{Connexion Sector Alarm non validée.}}')+' {{Les tâches automatiques restent suspendues pour cette centrale.}}');
+        saNotify('{{Paramètres sauvegardés ; connexion Sector Alarm non validée.}}','warning');
         return;
       }
       // Setup and command edits have independent save actions in their own tabs.
       location.reload();
-    },error:function(xhr){saveFailed('Erreur HTTP sauvegarde '+xhr.status);}
+    },error:function(xhr){saveFailed('{{Erreur HTTP sauvegarde}} '+xhr.status);}
   });
 });
 function saEstimateValues(){
   var fields=['#sectorEstimateRecentMinutes','#sectorEstimateUnknownMinutes','#sectorEstimateRecoveryCount'];
   var values=fields.map(function(f){return Number($(f).val());});
   var valid=[Number.isInteger(values[0])&&values[0]>=15&&values[0]<=360,Number.isInteger(values[1])&&values[1]>=30&&values[1]<=1440&&values[1]>=values[0]+15,Number.isInteger(values[2])&&values[2]>=1&&values[2]<=3];
-  var messages=['15 à 360 minutes.','30 à 1440 minutes et au moins 15 minutes de plus que le seuil récent.','1 à 3 collectes.'];
+  var messages=['{{15 à 360 minutes.}}','{{30 à 1440 minutes et au moins 15 minutes de plus que le seuil récent.}}','{{1 à 3 collectes.}}'];
   fields.forEach(function(f,i){var el=$(f)[0];if(el){el.setCustomValidity(valid[i]?'':messages[i]);$(el).closest('.form-group').toggleClass('has-warning',!valid[i]);}});
   return {values:values,valid:valid.every(Boolean),fields:fields};
 }
@@ -1201,40 +1201,40 @@ $('#bt_sectorSaveEstimate').on('click',function(){
   if(!sectorId)return;
   var check=saEstimateValues();if(!check.valid){var field=check.fields.find(function(f){return !$(f)[0].checkValidity();});if(field)$(field)[0].reportValidity();return;}
   var btn=$(this),id=sectorId; if(btn.prop('disabled'))return;btn.prop('disabled',true);
-  $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',data:{action:'saveEstimateSettings',operation:'saveEstimateSettings',id:id,recent:check.values[0],unknown:check.values[1],recovery:check.values[2]}}).done(function(r){saNotify(r.state==='ok'?'Paramètres des périphériques sauvegardés':String(r.result||'Sauvegarde impossible'),r.state==='ok'?'success':'danger');}).fail(function(){saNotify('Sauvegarde impossible','danger');}).always(function(){btn.prop('disabled',false);});
+  $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',data:{action:'saveEstimateSettings',operation:'saveEstimateSettings',id:id,recent:check.values[0],unknown:check.values[1],recovery:check.values[2]}}).done(function(r){saNotify(r.state==='ok'?'{{Paramètres des périphériques sauvegardés}}':String(r.result||'{{Sauvegarde impossible}}'),r.state==='ok'?'success':'danger');}).fail(function(){saNotify('{{Sauvegarde impossible}}','danger');}).always(function(){btn.prop('disabled',false);});
 });
 $('#bt_saveSectorCommands').on('click',function(){
-  if(!sectorId || sectorKind!=='panel') {saNotify('Enregistrez d’abord la centrale','info');return;}
+  if(!sectorId || sectorKind!=='panel') {saNotify('{{Enregistrez d’abord la centrale}}','info');return;}
   var btn=$(this);
   if(btn.prop('disabled'))return;
   btn.prop('disabled',true);
   saSaveCommandTable(sectorId,'#sectorCommandList',function(){
     btn.prop('disabled',false);
-    saNotify('Commandes de la centrale sauvegardées','success');
+    saNotify('{{Commandes de la centrale sauvegardées}}','success');
   },function(){
     btn.prop('disabled',false);
-    saNotify('Sauvegarde des commandes impossible','danger');
+    saNotify('{{Sauvegarde des commandes impossible}}','danger');
   });
 });
 $('#bt_repairSectorCommands').on('click',function(){
-  if(!sectorId || sectorKind!=='panel'){saNotify('Sélectionnez une centrale','danger');return;}
+  if(!sectorId || sectorKind!=='panel'){saNotify('{{Sélectionnez une centrale}}','danger');return;}
   var targetId=String(sectorId);
-  saModal('Vérifier / Réparer les commandes',
-    'Recréer les commandes manquantes et corriger les types ou le pavé PIN des commandes existantes ? Les identifiants, historiques et personnalisations des commandes présentes sont conservés.',
-    [{label:'Vérifier et réparer',style:'btn-warning',value:'repair'}],function(){
+  saModal('{{Vérifier / Réparer les commandes}}',
+    '{{Recréer les commandes manquantes et corriger les types ou le pavé PIN des commandes existantes ? Les identifiants, historiques et personnalisations des commandes présentes sont conservés.}}',
+    [{label:'{{Vérifier et réparer}}',style:'btn-warning',value:'repair'}],function(){
       var btn=$('#bt_repairSectorCommands').prop('disabled',true);
       $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
         data:{action:'repairPanelCommands',operation:'repairPanelCommands',id:targetId},
         success:function(r){
-          if(r.state!=='ok'){saNotify(typeof r.result==='string'?r.result:'Réparation impossible','danger');return;}
+          if(r.state!=='ok'){saNotify(typeof r.result==='string'?r.result:'{{Réparation impossible}}','danger');return;}
           var result=r.result||{};
           if(String(sectorId)===targetId)saCommands(targetId);
           var recreated=(result.created_logical_ids||[]);
-          var label=(result.created||0)+' commande(s) recréée(s), '+(result.corrected||0)+' corrigée(s)';
+          var label=(result.created||0)+' {{commande(s) recréée(s),}} '+(result.corrected||0)+' {{corrigée(s)}}';
           if(recreated.length)label+=' : '+recreated.join(', ');
           saNotify(label,'success');
         },
-        error:function(xhr){saNotify('Réparation impossible (HTTP '+xhr.status+')','danger');},
+        error:function(xhr){saNotify('{{Réparation impossible (HTTP}} '+xhr.status+')','danger');},
         complete:function(){btn.prop('disabled',false);}
       });
     });
@@ -1258,15 +1258,15 @@ $('#bt_sectorDownloadPanelPhotos').on('click',function(){
     headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
     body:form.toString()
   }).then(function(response){
-    if(!response.ok)return response.text().then(function(message){throw new Error(message||('Erreur HTTP '+response.status));});
+    if(!response.ok)return response.text().then(function(message){throw new Error(message||('{{Erreur HTTP}} '+response.status));});
     if((response.headers.get('Content-Type')||'').indexOf('application/zip')<0)
-      throw new Error('La réponse ne contient pas une archive ZIP');
+      throw new Error('{{La réponse ne contient pas une archive ZIP}}');
     return response.blob();
   }).then(function(blob){
     saDownloadPhotoBlob(blob,'sectoralarm_photos_centrale_'+panelId+'.zip');
-    saNotify('Téléchargement des photos lancé. Aucune photo supprimée.','success');
+    saNotify('{{Téléchargement des photos lancé. Aucune photo supprimée.}}','success');
   }).catch(function(error){
-    saNotify('Téléchargement des photos impossible : '+error.message,'danger');
+    saNotify('{{Téléchargement des photos impossible :}} '+error.message,'danger');
   }).finally(function(){button.prop('disabled',false);});
 });
 
@@ -1286,26 +1286,26 @@ $('#bt_sectorClearPanelPhotos').on('click',function(){
       var raw=r.result && r.result.photo_count;
       var count=Number(raw);
       if(r.state!=='ok' || raw===null || raw===undefined || raw==='' || !Number.isSafeInteger(count) || count<0){
-        saMessage('Impossible de compter les photos archivées. Aucune suppression effectuée.');return;
+        saMessage('{{Impossible de compter les photos archivées. Aucune suppression effectuée.}}');return;
       }
       openConfirmation(count);
     },
-    error:function(x){trigger.prop('disabled',false);if(samePanel())saMessage('Impossible de compter les photos archivées (HTTP '+x.status+'). Aucune suppression effectuée.');}
+    error:function(x){trigger.prop('disabled',false);if(samePanel())saMessage('{{Impossible de compter les photos archivées (HTTP}} '+x.status+'{{). Aucune suppression effectuée.}}');}
   });
   function openConfirmation(count){
-    var message='Cette opération supprime définitivement toutes les photos archivées sur Jeedom pour les caméras de cette centrale, y compris celles de caméras précédemment retirées. Aucun fichier distant Sector Alarm ne sera modifié.';
-    var body=saModal('Effacer toutes les photos de la centrale',message,
-      [{label:'Effacer toutes les photos locales',style:'btn-danger',value:'delete'}],function(choice){
+    var message='{{Cette opération supprime définitivement toutes les photos archivées sur Jeedom pour les caméras de cette centrale, y compris celles de caméras précédemment retirées. Aucun fichier distant Sector Alarm ne sera modifié.}}';
+    var body=saModal('{{Effacer toutes les photos de la centrale}}',message,
+      [{label:'{{Effacer toutes les photos locales}}',style:'btn-danger',value:'delete'}],function(choice){
         if(choice!=='delete' || !samePanel())return;
         var button=$('#bt_sectorClearPanelPhotos');
         if(button.prop('disabled'))return;
         button.prop('disabled',true);
         function erasePhotos(){
-          if(!samePanel()){button.prop('disabled',false);saMessage('Centrale modifiée : suppression annulée');return;}
+          if(!samePanel()){button.prop('disabled',false);saMessage('{{Centrale modifiée : suppression annulée}}');return;}
           $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
             data:{action:'clearPanelPhotos',operation:'clearPanelPhotos',id:panelId,confirm:'DELETE'},
-            success:function(r){if(r.state==='ok'){saNotify((r.result.deleted||0)+' photo(s) supprimée(s) pour cette centrale','success');saRefreshPanelPhotoDownloadButton(panelId);}else saMessage(r.result||'Erreur de suppression');},
-            error:function(x){saMessage('Erreur HTTP '+x.status);},complete:function(){button.prop('disabled',false);}
+            success:function(r){if(r.state==='ok'){saNotify((r.result.deleted||0)+' {{photo(s) supprimée(s) pour cette centrale}}','success');saRefreshPanelPhotoDownloadButton(panelId);}else saMessage(r.result||'{{Erreur de suppression}}');},
+            error:function(x){saMessage('{{Erreur HTTP}} '+x.status);},complete:function(){button.prop('disabled',false);}
           });
         }
         if(!downloadCheckbox.prop('checked')){erasePhotos();return;}
@@ -1314,23 +1314,23 @@ $('#bt_sectorClearPanelPhotos').on('click',function(){
         fetch('plugins/sectoralarm/core/php/photo_export.php',{
           method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:form.toString()
         }).then(function(response){
-          if(!response.ok)return response.text().then(function(msg){throw new Error(msg||('Erreur HTTP '+response.status));});
-          if((response.headers.get('Content-Type')||'').indexOf('application/zip')<0)throw new Error('La réponse ne contient pas une archive ZIP');
+          if(!response.ok)return response.text().then(function(msg){throw new Error(msg||('{{Erreur HTTP}} '+response.status));});
+          if((response.headers.get('Content-Type')||'').indexOf('application/zip')<0)throw new Error('{{La réponse ne contient pas une archive ZIP}}');
           return response.blob();
         }).then(function(blob){
           saDownloadPhotoBlob(blob,'sectoralarm_photos_centrale_'+panelId+'.zip');
           // Browsers do not report that a user has saved a downloaded file.
           // Obtain a separate explicit confirmation before the irreversible deletion.
-          saModal('Confirmer l’effacement des photos',
-            'Le téléchargement de l’archive ZIP a été lancé. Vérifiez qu’elle est bien enregistrée avant de confirmer la suppression des photos locales.',
-            [{label:'J’ai enregistré le ZIP : effacer les photos',style:'btn-danger',value:'confirmed'}],
+          saModal('{{Confirmer l’effacement des photos}}',
+            '{{Le téléchargement de l’archive ZIP a été lancé. Vérifiez qu’elle est bien enregistrée avant de confirmer la suppression des photos locales.}}',
+            [{label:'{{J’ai enregistré le ZIP : effacer les photos}}',style:'btn-danger',value:'confirmed'}],
             function(value){if(value==='confirmed')erasePhotos();else button.prop('disabled',false);},
             function(){button.prop('disabled',false);});
-        }).catch(function(error){saMessage('Photos conservées : '+error.message);button.prop('disabled',false);});
+        }).catch(function(error){saMessage('{{Photos conservées :}} '+error.message);button.prop('disabled',false);});
       });
-    body.append($('<p>').append($('<strong>').text('Nombre de photos à supprimer : '+count)));
+    body.append($('<p>').append($('<strong>').text('{{Nombre de photos à supprimer :}} '+count)));
     var downloadCheckbox=$('<input type="checkbox">').attr('id','saBackupPhotosBeforeClear');
-    var label=$('<label class="checkbox-inline">').append(downloadCheckbox,' Télécharger les photos avant effacement');
+    var label=$('<label class="checkbox-inline">').append(downloadCheckbox,' {{Télécharger les photos avant effacement}}');
     body.append($('<div class="checkbox">').append(label));
   }
 });
@@ -1342,27 +1342,27 @@ $('#bt_removeSector').on('click',function(){
   $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
     data:{action:'photoArchivePath',operation:'photoArchivePath',id:selectedPanel},
     success:function(r){
-      if(r.state!=='ok') {saMessage(r.result||'Chemin des archives indisponible');return;}
+      if(r.state!=='ok') {saMessage(r.result||'{{Chemin des archives indisponible}}');return;}
       var archivePath=String((r.result&&r.result.path)||'');
       var archiveCount=Math.max(0,parseInt((r.result&&r.result.photo_count),10)||0);
       // Choose the available actions *after* the real photo count is known.
       // No archive means there is nothing to preserve: avoid a misleading choice.
       var hasPhotos=archiveCount>0;
       var intro=hasPhotos
-        ? 'Cette action supprime définitivement la centrale, ses périphériques, leurs commandes et historiques Jeedom. Choisissez si les '+archiveCount+' photo(s) locales doivent être conservées. Les photos sur Sector Alarm ne sont pas touchées.'
-        : 'Cette action supprime définitivement la centrale, ses périphériques, leurs commandes et historiques Jeedom.';
+        ? '{{Cette action supprime définitivement la centrale, ses périphériques, leurs commandes et historiques Jeedom. Choisissez si les}} '+archiveCount+' {{photo(s) locales doivent être conservées. Les photos sur Sector Alarm ne sont pas touchées.}}'
+        : '{{Cette action supprime définitivement la centrale, ses périphériques, leurs commandes et historiques Jeedom.}}';
       var choices=hasPhotos
-        ? [{label:'Supprimer, conserver les '+archiveCount+' photos',style:'btn-warning',value:'keep'},
-           {label:'Tout supprimer, photos incluses',style:'btn-danger',value:'delete'}]
-        : [{label:'Supprimer la centrale et ses périphériques',style:'btn-danger',value:'delete'}];
-      var body=saModal('Supprimer cette installation',intro,choices,
+        ? [{label:'{{Supprimer, conserver les}} '+archiveCount+' photos',style:'btn-warning',value:'keep'},
+           {label:'{{Tout supprimer, photos incluses}}',style:'btn-danger',value:'delete'}]
+        : [{label:'{{Supprimer la centrale et ses périphériques}}',style:'btn-danger',value:'delete'}];
+      var body=saModal('{{Supprimer cette installation}}',intro,choices,
         function(choice){
           if(choice!=='keep' && choice!=='delete')return;
           $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
             data:{action:'delete',operation:'delete',id:selectedPanel,photo_policy:choice,confirm:'DELETE_PANEL'},
             success:function(response){
               if(response.state==='ok'){
-                saNotify(choice==='keep'?'Centrale supprimée, archives photo conservées sur le serveur':'Centrale et archives photo supprimées','success');
+                saNotify(choice==='keep'?'{{Centrale supprimée, archives photo conservées sur le serveur}}':'{{Centrale et archives photo supprimées}}','success');
                 location.reload();
               }else saMessage(response.result||'Suppression impossible');
             },
@@ -1371,15 +1371,15 @@ $('#bt_removeSector').on('click',function(){
         });
       if(hasPhotos){
         var detail=$('<div class="alert alert-warning" role="note">');
-        detail.append($('<div>').text(archiveCount+' photo(s) archivées localement.'));
-        detail.append($('<div>').text('Chemin des archives conservées :').css({marginTop:'8px'}));
+        detail.append($('<div>').text(archiveCount+' {{photo(s) archivées localement.}}'));
+        detail.append($('<div>').text('{{Chemin des archives conservées :}}').css({marginTop:'8px'}));
         if(archivePath) detail.append($('<code>').text(archivePath).css({display:'block',marginTop:'6px',whiteSpace:'normal',overflowWrap:'anywhere'}));
-        else detail.append($('<div>').text('Chemin des archives indisponible.'));
-        detail.append($('<small>').text('Si vous choisissez de conserver les photos, le chemin et le nombre seront consignés dans le journal sectoralarm (warning).'));
+        else detail.append($('<div>').text('{{Chemin des archives indisponible.}}'));
+        detail.append($('<small>').text('{{Si vous choisissez de conserver les photos, le chemin et le nombre seront consignés dans le journal sectoralarm (warning).}}'));
         body.append(detail);
       }
     },
-    error:function(xhr){saMessage('Impossible de récupérer le chemin des archives (HTTP '+xhr.status+')');}
+    error:function(xhr){saMessage('{{Impossible de récupérer le chemin des archives (HTTP}} '+xhr.status+')');}
   });
 });
 function saExcludedDevices(panelId){
@@ -1387,12 +1387,12 @@ function saExcludedDevices(panelId){
   saApi('excludedDevices',panelId,null,function(result){
     var ids=result.ids||[];
     if(!ids.length)return;
-    root.append($('<h4>').text('Périphériques exclus de la découverte'));
+    root.append($('<h4>').text('{{Périphériques exclus de la découverte}}'));
     ids.forEach(function(id){
       var line=$('<div style="margin-bottom:6px">').text('Identifiant '+id+' ');
-      var btn=$('<button type="button" class="btn btn-default btn-xs">').text('Autoriser à nouveau');
+      var btn=$('<button type="button" class="btn btn-default btn-xs">').text('{{Autoriser à nouveau}}');
       btn.on('click',function(){
-        $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',data:{action:'allowDevice',operation:'allowDevice',id:panelId,device_id:id},success:function(r){if(r.state==='ok'){saNotify('Périphérique réautorisé : relancez la découverte','success');saExcludedDevices(panelId);}else saMessage(r.result||'Erreur');},error:function(x){saMessage('Erreur HTTP '+x.status);}});
+        $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',data:{action:'allowDevice',operation:'allowDevice',id:panelId,device_id:id},success:function(r){if(r.state==='ok'){saNotify('{{Périphérique réautorisé : relancez la découverte}}','success');saExcludedDevices(panelId);}else saMessage(r.result||'Erreur');},error:function(x){saMessage('{{Erreur HTTP}} '+x.status);}});
       });
       line.append(btn);root.append(line);
     });
@@ -1438,7 +1438,7 @@ function saModal(title,message,choices,callback,onDismiss){
     }
     var selectedValue,actionSelected=false,finished=false;
     var buttons={
-      cancel:{label:'<i class="fas fa-times"></i> Annuler',className:'default',callback:{
+      cancel:{label:'<i class="fas fa-times"></i> {{Annuler}}',className:'default',callback:{
         click:function(){saCloseDialog('saDialog');}
       }}
     };
@@ -1481,10 +1481,10 @@ function saModal(title,message,choices,callback,onDismiss){
   var modal=$('<div class="modal fade" id="saDialog" tabindex="-1" role="dialog">');
   var dialog=$('<div class="modal-dialog" role="document">');
   var content=$('<div class="modal-content">');
-  var header=$('<div class="modal-header">').append($('<button type="button" class="close" data-dismiss="modal" aria-label="Fermer">').append($('<span aria-hidden="true">').text('×')),$('<h4 class="modal-title">').text(title));
+  var header=$('<div class="modal-header">').append($('<button type="button" class="close" data-dismiss="modal" aria-label="{{Fermer}}">').append($('<span aria-hidden="true">').text('×')),$('<h4 class="modal-title">').text(title));
   var body=$('<div class="modal-body">').append($('<p>').text(message));
   var footer=$('<div class="modal-footer">');
-  footer.append($('<button type="button" class="btn btn-default" data-dismiss="modal">').text('Annuler'));
+  footer.append($('<button type="button" class="btn btn-default" data-dismiss="modal">').text('{{Annuler}}'));
   // Bootstrap closes modals asynchronously. Never open the next confirmation
   // (or start a long-running export) until the current modal and its backdrop
   // have been fully removed, otherwise an orphaned backdrop can grey the page.
@@ -1525,14 +1525,14 @@ function saModal(title,message,choices,callback,onDismiss){
 }
 function saDiscoveryPicker(title,choices,callback){
   if(choices.length===1){callback(String(choices[0].id));return;}
-  var body=saModal(title,'Choisissez l’installation à découvrir.',[{label:'Découvrir',value:'select',style:'btn-primary'}],function(){callback(String(select.val()));});
+  var body=saModal(title,'{{Choisissez l’installation à découvrir.}}',[{label:'{{Découvrir}}',value:'select',style:'btn-primary'}],function(){callback(String(select.val()));});
   var select=$('<select class="form-control">');
   choices.forEach(function(c){select.append($('<option>').val(String(c.id)).text(c.name));});
   body.append(select);
 }
 function saDisplayDiscoveryRaw(selected, raw) {
   var holder=$('#sectorDiscoveryDiagnostics');
-  var text={installation:selected.name,origine:'Réponses des endpoints consultés pendant cette découverte manuelle',sources:raw||{}};
+  var text={installation:selected.name,origine:'{{Réponses des endpoints consultés pendant cette découverte manuelle}}',sources:raw||{}};
   $('#sectorDiscoveryRawText').val(JSON.stringify(text,null,2));
   // An explicit manual discovery must display its diagnostic immediately.
   // Keep the collapsible Jeedom-friendly details for optional manual closing.
@@ -1543,8 +1543,8 @@ function saDisplayDiscoveryRaw(selected, raw) {
 $('#bt_copySectorRaw').on('click',function(){
   var field=$('#sectorDiscoveryRawText');
   field.trigger('focus');field.trigger('select');
-  try { document.execCommand('copy');saNotify('Diagnostic copié','success'); }
-  catch (e) { saNotify('Sélectionnez le texte pour le copier','info'); }
+  try { document.execCommand('copy');saNotify('{{Diagnostic copié}}','success'); }
+  catch (e) { saNotify('{{Sélectionnez le texte pour le copier}}','info'); }
 });
 $('#bt_reloadAfterDiscover').on('click',function(){location.reload();});
 function saDiscoverPanel(selected){
@@ -1552,22 +1552,22 @@ function saDiscoverPanel(selected){
   saNotify('Lecture des installations de « '+selected.name+' »…','info');
   saApi('panels',selected.id,null,function(result){
     var remote=result.panels||[];
-    if(!remote.length){saMessage('Aucune installation distante');return;}
+    if(!remote.length){saMessage('{{Aucune installation distante}}');return;}
     function run(remoteId){
-      saNotify('Découverte en cours pour « '+selected.name+' »…','info');
+      saNotify('{{Découverte en cours pour «}} '+selected.name+' »…','info');
       $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',data:{action:'discover',operation:'discover',id:selected.id,remote_panel_id:remoteId,include_raw:1},success:function(r){
-        if(r.state!=='ok'){saMessage(typeof r.result==='string'?r.result:'Échec de découverte');return;}
-        if(r.result&&r.result.deferred){saNotify('Découverte reportée : traitement photo ou commande alarme en cours','info');return;}
+        if(r.state!=='ok'){saMessage(typeof r.result==='string'?r.result:'{{Échec de découverte}}');return;}
+        if(r.result&&r.result.deferred){saNotify('{{Découverte reportée : traitement photo ou commande alarme en cours}}','info');return;}
         var count=Number((r.result||{}).device_count||0);
-        if((r.result||{}).panel_only)saNotify('Centrale « '+selected.name+' » liée/confirmée : découverte des périphériques désactivée.','success');
-        else saNotify('Découverte « '+selected.name+' » : '+count+' périphérique(s) traité(s). Ouvrez le diagnostic si nécessaire, puis rechargez la liste.','success');
+        if((r.result||{}).panel_only)saNotify('{{Centrale «}} '+selected.name+' {{» liée/confirmée : découverte des périphériques désactivée.}}','success');
+        else saNotify('{{Découverte «}} '+selected.name+' » : '+count+' {{périphérique(s) traité(s). Ouvrez le diagnostic si nécessaire, puis rechargez la liste.}}','success');
         saDisplayDiscoveryRaw(selected,(r.result||{}).raw_api);
-      },error:function(xhr){saMessage('Erreur HTTP découverte '+xhr.status);}});
+      },error:function(xhr){saMessage('{{Erreur HTTP découverte}} '+xhr.status);}});
     }
     var linked=String(selected.panel_id||'');
     if(linked){
       var match=remote.find(function(p){return String(p.id)===linked;});
-      if(!match){saMessage('La centrale distante liée n’est pas accessible avec ce compte');return;}
+      if(!match){saMessage('{{La centrale distante liée n’est pas accessible avec ce compte}}');return;}
       run(linked);
     } else if(remote.length===1)run(String(remote[0].id));
     else saDiscoveryPicker('Installation distante pour « '+selected.name+' » :',remote,function(id){run(id);});
@@ -1575,21 +1575,21 @@ function saDiscoverPanel(selected){
 }
 $('#bt_discoverSector').on('click',function(){
   var panels=window.sectorTree||[];
-  if(!panels.length){saMessage('Créez d’abord une centrale Jeedom.');return;}
+  if(!panels.length){saMessage('{{Créez d’abord une centrale Jeedom.}}');return;}
   if(panels.length===1){saDiscoverPanel(panels[0]);return;}
   // Sequential, one panel at a time, avoids accidental cross-account association.
-  saDiscoveryPicker('Sélectionnez la centrale Jeedom :',panels,function(id){
+  saDiscoveryPicker('{{Sélectionnez la centrale Jeedom :}}',panels,function(id){
     var selected=panels.find(function(p){return String(p.id)===String(id);});
     if(selected)saDiscoverPanel(selected);
   });
 });
 // Health is built from cached Jeedom commands only, never from a new Sector API call.
 function saShowHealth() {
-  var body=$('<div class="sector-health-view">').text('Chargement des valeurs Jeedom…');
+  var body=$('<div class="sector-health-view">').text('{{Chargement des valeurs Jeedom…}}');
   if(saHasNativeDialog()){
     var modal=jeeDialog.dialog({
       id:'sectorHealthDialog',
-      title:'<i class="fas fa-heartbeat"></i> Santé Sector Alarm',
+      title:'<i class="fas fa-heartbeat"></i> {{Santé Sector Alarm}}',
       width:'min(1150px,96vw)',height:'min(82vh,850px)',top:'6vh',
       backdrop:true,setFooter:false
     });
@@ -1600,8 +1600,8 @@ function saShowHealth() {
     var dialog=$('<div class="modal-dialog modal-lg" role="document">');
     var content=$('<div class="modal-content">');
     var header=$('<div class="modal-header">').append(
-      $('<button type="button" class="close" data-dismiss="modal" aria-label="Fermer">').append($('<span aria-hidden="true">').text('×')),
-      $('<h4 class="modal-title">').append($('<i class="fas fa-heartbeat">'),' Santé Sector Alarm'));
+      $('<button type="button" class="close" data-dismiss="modal" aria-label="{{Fermer}}">').append($('<span aria-hidden="true">').text('×')),
+      $('<h4 class="modal-title">').append($('<i class="fas fa-heartbeat">'),' {{Santé Sector Alarm}}'));
     body.addClass('modal-body');
     content.append(header,body);dialog.append(content);modal.append(dialog);$('body').append(modal);
     modal.on('hidden.bs.modal',function(){modal.remove();});modal.modal('show');
@@ -1625,22 +1625,23 @@ function saShowHealth() {
   }
   function statusLabel(entry) {
     var v=onlineText(entry);
-    var label=$('<span class="label sector-health-status">').addClass(v.cls).text(v.text);
-    if(v.estimated) label.attr('title','Estimation de fraîcheur des données API, pas une preuve de connexion radio du capteur');
+    var translated={ 'Désactivé':'{{Désactivé}}', 'En ligne':'{{En ligne}}', 'Hors ligne':'{{Hors ligne}}', 'Inconnu':'{{Inconnu}}', 'En ligne (estimé)':'{{En ligne (estimé)}}', 'Potentiellement en ligne (estimé)':'{{Potentiellement en ligne (estimé)}}', 'Hors ligne (estimation non confirmée)':'{{Hors ligne (estimation non confirmée)}}', 'Présent dans l’API (radio non confirmée)':'{{Présent dans l’API (radio non confirmée)}}' };
+    var label=$('<span class="label sector-health-status">').addClass(v.cls).text(translated[v.text]||v.text);
+    if(v.estimated) label.attr('title','{{Estimation de fraîcheur des données API, pas une preuve de connexion radio du capteur}}');
     return label;
   }
   $.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
     data:{action:'health',operation:'health'},
     success:function(response){
-      if(response.state!=='ok') {body.text(typeof response.result==='string'?response.result:'Santé indisponible');return;}
+      if(response.state!=='ok') {body.text(typeof response.result==='string'?response.result:'{{Santé indisponible}}');return;}
       var panels=(response.result||{}).panels||[];
       body.empty();
-      body.append($('<p class="text-muted">').text('Synthèse des dernières valeurs enregistrées dans Jeedom, sans nouvelle interrogation API. Les états estimés (vert, orange ou rouge) évaluent la fraîcheur de données API et ne prouvent pas l’état radio. « Hors ligne (estimation non confirmée) » signale une absence prolongée de variation, pas une déconnexion constatée. « Présent dans l’API » ne confirme pas la liaison radio ; « Inconnu » signale des données insuffisantes ou un blocage.'));
-      if(!panels.length){body.append($('<p>').text('Aucune centrale configurée.'));return;}
+      body.append($('<p class="text-muted">').text('{{Synthèse des dernières valeurs enregistrées dans Jeedom, sans nouvelle interrogation API. Les états estimés (vert, orange ou rouge) évaluent la fraîcheur de données API et ne prouvent pas l’état radio. « Hors ligne (estimation non confirmée) » signale une absence prolongée de variation, pas une déconnexion constatée. « Présent dans l’API » ne confirme pas la liaison radio ; « Inconnu » signale des données insuffisantes ou un blocage.}}'));
+      if(!panels.length){body.append($('<p>').text('{{Aucune centrale configurée.}}'));return;}
       var allDevices=0,offline=0,unknown=0,disabled=0,estimated=0;
       panels.forEach(function(p){(p.devices||[]).forEach(function(d){allDevices++;var status=onlineText(d);if(!d.enabled)disabled++;else if(status.estimated)estimated++;else if(status.text==='Hors ligne')offline++;else if(status.text==='Inconnu')unknown++;});});
       var stats=$('<div class="sector-health-overview">');
-      [['Centrales',panels.length],['Périphériques',allDevices],['Hors ligne confirmés',offline],['Données estimées',estimated],['Statut inconnu',unknown],['Désactivés',disabled]].forEach(function(info){
+      [['{{Centrales}}',panels.length],['{{Périphérique}}s',allDevices],['{{Hors ligne confirmés}}',offline],['{{Données estimées}}',estimated],['{{Statut inconnu}}',unknown],['{{Désactivé}}s',disabled]].forEach(function(info){
         stats.append($('<div class="sector-health-metric">').append($('<strong>').text(info[1]),$('<span>').text(info[0])));
       });body.append(stats);
       // Keep the alarm at the left edge and its children indented, grouped by
@@ -1652,9 +1653,9 @@ function saShowHealth() {
         return 'other';
       }
       var healthFamilies=[
-        {key:'detector',name:'Détecteurs',icon:'fa-broadcast-tower'},
-        {key:'camera',name:'Caméras',icon:'fa-video'},
-        {key:'other',name:'Autres périphériques',icon:'fa-cubes'}
+        {key:'detector',name:'{{Détecteurs}}',icon:'fa-broadcast-tower'},
+        {key:'camera',name:'{{Caméra}}s',icon:'fa-video'},
+        {key:'other',name:'{{Autres}} {{périphériques}}',icon:'fa-cubes'}
       ];
       panels.forEach(function(p){
         var section=$('<section class="sector-health-panel">');
@@ -1662,9 +1663,9 @@ function saShowHealth() {
         title.append($('<i class="fas fa-shield-alt" aria-hidden="true">'),$('<strong>').text(p.name),statusLabel(p));
         if(p.state!==null&&p.state!==undefined) title.append($('<span class="text-muted">').text(' — '+p.state));
         section.append(title);
-        if(p.error) section.append($('<p class="text-warning">').text('Dernière erreur : '+p.error));
+        if(p.error) section.append($('<p class="text-warning">').text('{{Dernière erreur :}} '+p.error));
         var devices=p.devices||[];
-        if(!devices.length) section.append($('<p class="text-muted sector-health-empty">').text('Aucun périphérique lié à cette installation.'));
+        if(!devices.length) section.append($('<p class="text-muted sector-health-empty">').text('{{Aucun périphérique lié à cette installation.}}'));
         else {
           var childTree=$('<div class="sector-health-children">');
           var counts={recent:0,possible:0,stale:0,other:0};
@@ -1676,11 +1677,11 @@ function saShowHealth() {
             else counts.other++;
           });
           var summary=$('<div class="sector-health-group-summary">');
-          [['label-success',counts.recent,'En ligne'],['label-warning',counts.possible,'Potentiellement en ligne'],['label-danger',counts.stale,'Hors ligne']].forEach(function(item){
+          [['label-success',counts.recent,'{{En ligne}}'],['label-warning',counts.possible,'{{Potentiellement en ligne}}'],['label-danger',counts.stale,'{{Hors ligne}}']].forEach(function(item){
             if(item[1]) summary.append($('<span class="label sector-health-status">').addClass(item[0]).text(item[1]+' '+item[2]));
           });
-          if(counts.other) summary.append($('<span class="label label-default sector-health-status">').text(counts.other+' autres états'));
-          summary.append($('<span class="label label-default sector-health-status">').text(devices.length+' périphérique(s)'));
+          if(counts.other) summary.append($('<span class="label label-default sector-health-status">').text(counts.other+' {{autres états}}'));
+          summary.append($('<span class="label label-default sector-health-status">').text(devices.length+' {{périphérique(s)}}'));
           title.append(summary);
           healthFamilies.forEach(function(family){
             var items=devices.filter(function(d){return familyFor(d)===family.key;});
@@ -1690,7 +1691,7 @@ function saShowHealth() {
             groupTitle.append($('<i class="fas" aria-hidden="true">').addClass(family.icon),$('<strong>').text(family.name+' ('+items.length+')'));
             group.append(groupTitle);
             var table=$('<table class="table table-condensed sector-health-table">');
-            table.append($('<thead>').append($('<tr>').append($('<th scope="col">').text('Périphérique'),$('<th scope="col">').text('Connexion'),$('<th scope="col">').text('Humidité'),$('<th scope="col">').text('Température'))));
+            table.append($('<thead>').append($('<tr>').append($('<th scope="col">').text('{{Périphérique}}'),$('<th scope="col">').text('{{Connexion}}'),$('<th scope="col">').text('{{Humidité}}'),$('<th scope="col">').text('{{Température}}'))));
             var tbody=$('<tbody>');
             items.forEach(function(d){
               var tr=$('<tr>');
@@ -1714,7 +1715,7 @@ function saShowHealth() {
         body.append(section);
       });
     },
-    error:function(xhr){body.text('Vue Santé indisponible (HTTP '+xhr.status+').');}
+    error:function(xhr){body.text('{{Vue Santé indisponible (HTTP}} '+xhr.status+').');}
   });
 }
 $('#bt_healthSector').on('click',saShowHealth);
@@ -1747,14 +1748,14 @@ $('#sectorEqTab').on('input change', 'input, select', function(){
     if(!visible()){schedule(1000);return;}
     clearTimeout(timer);
     var id=String(sectorId), epoch=sectorSelectionEpoch, key=id+':'+epoch;
-    if(selection!==key){if(selection!==null)close();selection=key;reset('Chargement…');abort();}
+    if(selection!==key){if(selection!==null)close();selection=key;reset('{{Chargement…}}');abort();}
     if(request)return;
     request=$.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',timeout:10000,data:{action:'cameraQueueStatus',operation:'cameraQueueStatus',id:id}});
     var current=request;
     current.done(function(r){
       if(!visible()||epoch!==sectorSelectionEpoch||id!==String(sectorId))return;
-      if(r.state!=='ok'||!r.result){delay=5000;reset('Lecture impossible');return;}
-      var q=r.result, apiClass=(q.suspended||q.priority)?'text-warning':'text-success', apiText=q.priority?'Commande alarme prioritaire — rafraîchissements suspendus':q.suspended?'Rafraîchissements API suspendus'+(q.cooldown?' — temporisation : '+duration(q.cooldown):''):q.resuming?'Rafraîchissements API autorisés — reprise en attente':'Rafraîchissements API actifs';
+      if(r.state!=='ok'||!r.result){delay=5000;reset('{{Lecture impossible}}');return;}
+      var q=r.result, apiClass=(q.suspended||q.priority)?'text-warning':'text-success', apiText=q.priority?'{{Commande alarme prioritaire — rafraîchissements suspendus}}':q.suspended?'{{Rafraîchissements API suspendus}}'+(q.cooldown?'{{ — temporisation : }}'+duration(q.cooldown):''):q.resuming?'{{Rafraîchissements API autorisés — reprise en attente}}':'{{Rafraîchissements API actifs}}';
       var remaining=Number(q.cooldown)||0;
       delay=(opened||q.active)?5000:remaining>0?1000*Math.min(remaining,remaining<=10?10:remaining<=30?15:remaining<=60?30:60):(q.pending||q.priority||q.resuming)?5000:60000;
       if(!opened){
@@ -1763,31 +1764,31 @@ $('#sectorEqTab').on('input change', 'input, select', function(){
       }
       if(!opened)return;
       detail.find('#sectorQueueActive').text(q.active);detail.find('#sectorQueuePending').text(q.pending);detail.find('#sectorQueueTotal').text((q.active+q.pending)+' / '+q.capacity);
-      if(!q.enabled)state('Centrale indisponible','warning');else if(q.active)state('Traitement en cours','success');else if(q.cooldown)state('Temporisation : '+duration(q.cooldown),'warning');else if(q.pending)state('En attente de traitement','info');else state('File disponible','default');
+      if(!q.enabled)state('{{Centrale indisponible}}','warning');else if(q.active)state('{{Traitement en cours}}','success');else if(q.cooldown)state('{{Temporisation :}} '+duration(q.cooldown),'warning');else if(q.pending)state('{{En attente de traitement}}','info');else state('{{File disponible}}','default');
       detail.find('#sectorQueueApiState').attr('class',apiClass).text(q.suspended||q.priority||q.resuming?apiText:'').toggle(!!(q.suspended||q.priority||q.resuming));
       var body=detail.find('#sectorQueueJobs').empty();
-      if(!q.jobs.length){empty('Aucune demande en cours ou en attente');return;}
+      if(!q.jobs.length){empty('{{Aucune demande en cours ou en attente}}');return;}
       q.jobs.forEach(function(job){
-        var status=$('<span>').addClass('label label-'+(job.active?'success':'default')).text(job.active?'En cours':'En attente · n°'+job.position);
+        var status=$('<span>').addClass('label label-'+(job.active?'success':'default')).text(job.active?'{{En cours}}':'{{En attente · n°}}'+job.position);
         body.append($('<tr>').append($('<td>').append($('<i class="fas fa-video" aria-hidden="true">'),' ',document.createTextNode(job.name)),$('<td>').append($('<i class="fas fa-circle" aria-hidden="true">').addClass(job.active?'text-success':'text-muted'),' ',status),$('<td>').text(duration(job.wait)),$('<td>').text(duration(job.execution))));
       });
-    }).fail(function(xhr,status){if(status!=='abort'&&visible()&&epoch===sectorSelectionEpoch&&id===String(sectorId)){delay=5000;reset('Actualisation impossible');}}).always(function(){if(request===current){request=null;schedule(delay);}});
+    }).fail(function(xhr,status){if(status!=='abort'&&visible()&&epoch===sectorSelectionEpoch&&id===String(sectorId)){delay=5000;reset('{{Actualisation impossible}}');}}).always(function(){if(request===current){request=null;schedule(delay);}});
   }
   root.find('#bt_sectorQueueOpen').on('click',function(){
     if(!visible()||opened)return;
     abort();
     if(saHasNativeDialog()){
-      var modal=jeeDialog.dialog({id:'sectorQueueDialog',title:'File d’attente des prises de photos',width:'min(850px,96vw)',height:'auto',top:'15vh',backdrop:true,setFooter:false,beforeClose:restore,onClose:restore});
+      var modal=jeeDialog.dialog({id:'sectorQueueDialog',title:'{{File d’attente des prises de photos}}',width:'min(850px,96vw)',height:'auto',top:'15vh',backdrop:true,setFooter:false,beforeClose:restore,onClose:restore});
       $(modal).find('.jeeDialogContent').empty().append(detail.show());
     }else{
       $('#sectorQueueDialog').remove();
       var modal=$('<div class="modal fade" id="sectorQueueDialog" tabindex="-1" role="dialog">');
       var content=$('<div class="modal-content">');
-      content.append($('<div class="modal-header">').append($('<button type="button" class="close" data-dismiss="modal" aria-label="Fermer">').text('×'),$('<h4 class="modal-title">').text('File d’attente des prises de photos')),$('<div class="modal-body">').append(detail.show()));
+      content.append($('<div class="modal-header">').append($('<button type="button" class="close" data-dismiss="modal" aria-label="{{Fermer}}">').text('×'),$('<h4 class="modal-title">').text('{{File d’attente des prises de photos}}')),$('<div class="modal-body">').append(detail.show()));
       modal.append($('<div class="modal-dialog modal-lg">').append(content)).appendTo('body');
       modal.on('hide.bs.modal',restore).on('hidden.bs.modal',function(){modal.remove();});modal.modal('show');
     }
-    opened=true;state('Chargement…','default');empty('Chargement…');detail.find('#sectorQueueActive,#sectorQueuePending').text('—');detail.find('#sectorQueueTotal').text('— / 5');detail.find('#sectorQueueApiState').text('');refresh();
+    opened=true;state('{{Chargement…}}','default');empty('{{Chargement…}}');detail.find('#sectorQueueActive,#sectorQueuePending').text('—');detail.find('#sectorQueueTotal').text('— / 5');detail.find('#sectorQueueApiState').text('');refresh();
   });
   detail.find('#bt_sectorQueueRefresh').on('click',function(){abort();refresh();});
   root.on('sectoralarm:queueRefresh',function(){schedule(0);});

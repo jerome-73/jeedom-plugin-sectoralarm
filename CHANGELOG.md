@@ -2,6 +2,7 @@
 
 Les changements sont détaillés dans les historiques par série de versions.
 
+- [0.7.0 — Traductions françaises et anglaises](docs/changelog-0.7.md)
 - [0.6.x — Structuration du dépôt et contrôles automatisés](docs/changelog-0.6.md)
 - [0.5.x — Durcissement et consolidation](docs/changelog-0.5.md)
 - [0.4.x — Référence stable et correctifs techniques](docs/changelog-0.4.md)

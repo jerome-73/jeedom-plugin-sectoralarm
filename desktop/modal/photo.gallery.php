@@ -57,33 +57,33 @@ $photoBase='plugins/sectoralarm/core/php/photo.php?eq_id='.$eqId.'&file=';
 </style>
 <?php $selectedIndex=$selected!=='' ? array_search($selected,$files,true) : -1; ?>
 <div class="sectoralarm-gallery" data-current-index="<?php echo intval($selectedIndex); ?>">
-  <div class="sa-header" data-camera-id="<?php echo $eqId; ?>"><strong><?php echo sectoralarmGalleryEscape($eq->getName()); ?></strong> — <span class="sa-photo-total"><?php echo count($files); ?></span> / 10 photos conservées (plus récentes en premier)</div>
+  <div class="sa-header" data-camera-id="<?php echo $eqId; ?>"><strong><?php echo sectoralarmGalleryEscape($eq->getName()); ?></strong> — <span class="sa-photo-total"><?php echo count($files); ?></span> / 10 {{photos conservées (plus récentes en premier)}}</div>
   <div class="sa-viewer"<?php if($selected==='') echo ' hidden'; ?>>
-    <div class="sa-controls" role="toolbar" aria-label="Commandes de la photo agrandie">
+    <div class="sa-controls" role="toolbar" aria-label="{{Commandes de la photo agrandie}}">
       <div class="sa-toolbar-group sa-toolbar-back">
-        <button type="button" class="btn btn-default btn-sm sa-return" onclick="var g=this.closest('.sectoralarm-gallery');g.querySelector('.sa-viewer').hidden=true;g.querySelector('.sa-photos').hidden=false;return false;">← Retour à la galerie</button>
+        <button type="button" class="btn btn-default btn-sm sa-return" onclick="var g=this.closest('.sectoralarm-gallery');g.querySelector('.sa-viewer').hidden=true;g.querySelector('.sa-photos').hidden=false;return false;">← {{Retour à la galerie}}</button>
       </div>
-      <div class="sa-toolbar-group sa-toolbar-nav" aria-label="Navigation entre photos">
+      <div class="sa-toolbar-group sa-toolbar-nav" aria-label="{{Navigation entre photos}}">
       <?php if(count($files)>1): ?>
-      <button type="button" class="btn btn-default btn-sm sa-prev" aria-label="Photo précédente" onclick="var g=this.closest('.sectoralarm-gallery'),n=Number(g.dataset.currentIndex)-1,b=g.querySelectorAll('.sa-photo .sa-open-photo')[n];if(b){g.dataset.currentIndex=String(n);g.querySelector('.sa-viewer-image').src=b.dataset.photoUrl;g.querySelector('.sa-viewer-time').textContent=b.querySelector('time').textContent;g.querySelector('.sa-prev').disabled=n===0;g.querySelector('.sa-next').disabled=n===g.querySelectorAll('.sa-photo .sa-open-photo').length-1;}return false;"<?php if($selectedIndex<=0) echo ' disabled'; ?>>‹</button>
-      <button type="button" class="btn btn-default btn-sm sa-next" aria-label="Photo suivante" onclick="var g=this.closest('.sectoralarm-gallery'),n=Number(g.dataset.currentIndex)+1,b=g.querySelectorAll('.sa-photo .sa-open-photo')[n];if(b){g.dataset.currentIndex=String(n);g.querySelector('.sa-viewer-image').src=b.dataset.photoUrl;g.querySelector('.sa-viewer-time').textContent=b.querySelector('time').textContent;g.querySelector('.sa-prev').disabled=n===0;g.querySelector('.sa-next').disabled=n===g.querySelectorAll('.sa-photo .sa-open-photo').length-1;}return false;"<?php if($selectedIndex>=count($files)-1) echo ' disabled'; ?>>›</button>
+      <button type="button" class="btn btn-default btn-sm sa-prev" aria-label="{{Photo précédente}}" onclick="var g=this.closest('.sectoralarm-gallery'),n=Number(g.dataset.currentIndex)-1,b=g.querySelectorAll('.sa-photo .sa-open-photo')[n];if(b){g.dataset.currentIndex=String(n);g.querySelector('.sa-viewer-image').src=b.dataset.photoUrl;g.querySelector('.sa-viewer-time').textContent=b.querySelector('time').textContent;g.querySelector('.sa-prev').disabled=n===0;g.querySelector('.sa-next').disabled=n===g.querySelectorAll('.sa-photo .sa-open-photo').length-1;}return false;"<?php if($selectedIndex<=0) echo ' disabled'; ?>>‹</button>
+      <button type="button" class="btn btn-default btn-sm sa-next" aria-label="{{Photo suivante}}" onclick="var g=this.closest('.sectoralarm-gallery'),n=Number(g.dataset.currentIndex)+1,b=g.querySelectorAll('.sa-photo .sa-open-photo')[n];if(b){g.dataset.currentIndex=String(n);g.querySelector('.sa-viewer-image').src=b.dataset.photoUrl;g.querySelector('.sa-viewer-time').textContent=b.querySelector('time').textContent;g.querySelector('.sa-prev').disabled=n===0;g.querySelector('.sa-next').disabled=n===g.querySelectorAll('.sa-photo .sa-open-photo').length-1;}return false;"<?php if($selectedIndex>=count($files)-1) echo ' disabled'; ?>>›</button>
       <?php endif; ?>
         <span class="sa-position" aria-live="polite"><?php echo count($files) ? ($selectedIndex+1).' / '.count($files) : ''; ?></span>
       </div>
-      <div class="sa-toolbar-group sa-toolbar-zoom" aria-label="Zoom photo">
-        <button type="button" class="btn btn-default btn-sm sa-zoom-out" title="Dézoomer" aria-label="Dézoomer">−</button>
+      <div class="sa-toolbar-group sa-toolbar-zoom" aria-label="{{Zoom photo}}">
+        <button type="button" class="btn btn-default btn-sm sa-zoom-out" title="{{Dézoomer}}" aria-label="{{Dézoomer}}">−</button>
         <span class="sa-zoom-value" aria-live="off">1,0×</span>
-        <button type="button" class="btn btn-default btn-sm sa-zoom-in" title="Zoomer" aria-label="Zoomer">+</button>
-        <button type="button" class="btn btn-default btn-sm sa-zoom-reset" title="Réinitialiser le zoom">1×</button>
+        <button type="button" class="btn btn-default btn-sm sa-zoom-in" title="{{Zoomer}}" aria-label="{{Zoomer}}">+</button>
+        <button type="button" class="btn btn-default btn-sm sa-zoom-reset" title="{{Réinitialiser le zoom}}">1×</button>
       </div>
     </div>
-    <div class="sa-stage" aria-label="Photo agrandie : glisser pour déplacer si zoomée, ou pour naviguer à taille normale">
-      <img class="sa-viewer-image" alt="Photographie Sector Alarm agrandie" draggable="false" <?php if($selected!=='') echo 'src="'.sectoralarmGalleryEscape($photoBase.rawurlencode($selected)).'"'; ?>>
+    <div class="sa-stage" aria-label="{{Photo agrandie : glisser pour déplacer si zoomée, ou pour naviguer à taille normale}}">
+      <img class="sa-viewer-image" alt="{{Photographie Sector Alarm agrandie}}" draggable="false" <?php if($selected!=='') echo 'src="'.sectoralarmGalleryEscape($photoBase.rawurlencode($selected)).'"'; ?>>
     </div>
     <div class="sa-viewer-time"><?php echo $selected!==''?sectoralarmGalleryEscape(substr($selected,0,8).' '.substr($selected,9,2).':'.substr($selected,11,2).':'.substr($selected,13,2).' UTC'):''; ?></div>
   </div>
   <?php if(!count($files)): ?>
-    <p>Aucune photographie enregistrée pour cette caméra.</p>
+    <p>{{Aucune photographie enregistrée pour cette caméra.}}</p>
   <?php else: ?>
   <div class="sa-photos"<?php if($selected!=='') echo ' hidden'; ?>
        onpointerdown="if(event.pointerType==='mouse'){this.dataset.dragStart=event.clientX;this.dataset.dragScroll=this.scrollLeft;this.dataset.dragMoved='0';}"
@@ -97,14 +97,14 @@ $photoBase='plugins/sectoralarm/core/php/photo.php?eq_id='.$eqId.'&file=';
       $url=sectoralarmGalleryEscape($photoBase.rawurlencode($filename));
     ?>
     <div class="sa-photo">
-      <button type="button" class="sa-open-photo" data-index="<?php echo intval($i); ?>" data-photo-url="<?php echo $url; ?>" onclick="var g=this.closest('.sectoralarm-gallery'),rail=g.querySelector('.sa-photos');if(Date.now()-Number(rail.dataset.lastDragTime||0)<250)return false;var n=Number(this.dataset.index);g.dataset.currentIndex=String(n);var v=g.querySelector('.sa-viewer');v.querySelector('.sa-viewer-image').src=this.dataset.photoUrl;v.querySelector('.sa-viewer-time').textContent=this.querySelector('time').textContent;var prev=g.querySelector('.sa-prev'),next=g.querySelector('.sa-next');if(prev)prev.disabled=n===0;if(next)next.disabled=n===g.querySelectorAll('.sa-photo .sa-open-photo').length-1;rail.hidden=true;v.hidden=false;return false;" title="Afficher la photographie">
+      <button type="button" class="sa-open-photo" data-index="<?php echo intval($i); ?>" data-photo-url="<?php echo $url; ?>" onclick="var g=this.closest('.sectoralarm-gallery'),rail=g.querySelector('.sa-photos');if(Date.now()-Number(rail.dataset.lastDragTime||0)<250)return false;var n=Number(this.dataset.index);g.dataset.currentIndex=String(n);var v=g.querySelector('.sa-viewer');v.querySelector('.sa-viewer-image').src=this.dataset.photoUrl;v.querySelector('.sa-viewer-time').textContent=this.querySelector('time').textContent;var prev=g.querySelector('.sa-prev'),next=g.querySelector('.sa-next');if(prev)prev.disabled=n===0;if(next)next.disabled=n===g.querySelectorAll('.sa-photo .sa-open-photo').length-1;rail.hidden=true;v.hidden=false;return false;" title="{{Afficher la photographie}}">
         <img loading="lazy" src="<?php echo $url; ?>" alt="Photo <?php echo sectoralarmGalleryEscape($stamp); ?>">
         <time><?php echo sectoralarmGalleryEscape($stamp); ?></time>
       </button>
       <div class="sa-photo-actions">
-        <a class="btn btn-default btn-sm sa-download-photo" href="<?php echo $url; ?>&amp;download=1" download="<?php echo sectoralarmGalleryEscape($filename); ?>" onclick="event.stopPropagation();" aria-label="Télécharger cette photo"><i class="fas fa-download" aria-hidden="true"></i> Télécharger</a>
+        <a class="btn btn-default btn-sm sa-download-photo" href="<?php echo $url; ?>&amp;download=1" download="<?php echo sectoralarmGalleryEscape($filename); ?>" onclick="event.stopPropagation();" aria-label="{{Télécharger cette photo}}"><i class="fas fa-download" aria-hidden="true"></i> {{Télécharger}}</a>
         <?php if(isConnect('admin')): ?>
-        <button type="button" class="btn btn-danger btn-sm sa-delete-photo" data-filename="<?php echo sectoralarmGalleryEscape($filename); ?>" aria-label="Supprimer définitivement cette photo"><i class="fas fa-trash-alt" aria-hidden="true"></i> Supprimer</button>
+        <button type="button" class="btn btn-danger btn-sm sa-delete-photo" data-filename="<?php echo sectoralarmGalleryEscape($filename); ?>" aria-label="{{Supprimer définitivement cette photo}}"><i class="fas fa-trash-alt" aria-hidden="true"></i> {{Supprimer}}</button>
         <?php endif; ?>
       </div>
     </div>
@@ -121,10 +121,10 @@ $photoBase='plugins/sectoralarm/core/php/photo.php?eq_id='.$eqId.'&file=';
   gallery.dataset.deleteInitialized='1';
   var cameraId=gallery.querySelector('.sa-header').dataset.cameraId;
   function confirmDelete(callback) {
-    var msg='<span class="sa-photo-delete-confirm">Supprimer définitivement cette photo locale ?</span>';
+    var msg='<span class="sa-photo-delete-confirm">{{Supprimer définitivement cette photo locale ?}}</span>';
     if (window.jeeDialog && typeof jeeDialog.confirm==='function') {
       jeeDialog.confirm(msg,function(ok){if(ok)callback();});
-    } else if(window.confirm('Supprimer définitivement cette photo locale ?')) callback();
+    } else if(window.confirm('{{Supprimer définitivement cette photo locale ?}}')) callback();
   }
   function updateAfterDeletion() {
     var buttons=Array.from(gallery.querySelectorAll('.sa-photo .sa-open-photo'));
@@ -141,7 +141,7 @@ $photoBase='plugins/sectoralarm/core/php/photo.php?eq_id='.$eqId.'&file=';
       gallery.querySelector('.sa-viewer-image').removeAttribute('src');
       if(!gallery.querySelector('.sa-empty')) {
         var empty=document.createElement('p');empty.className='sa-empty';
-        empty.textContent='Aucune photographie enregistrée pour cette caméra.';
+        empty.textContent='{{Aucune photographie enregistrée pour cette caméra.}}';
         gallery.appendChild(empty);
       }
       return;
@@ -167,10 +167,10 @@ $photoBase='plugins/sectoralarm/core/php/photo.php?eq_id='.$eqId.'&file=';
       jQuery.ajax({url:'plugins/sectoralarm/core/ajax/sectoralarm.ajax.php',type:'POST',dataType:'json',
         data:{action:'deleteCameraPhoto',operation:'deleteCameraPhoto',id:cameraId,filename:filename,confirm:'DELETE'},
         success:function(response){
-          if(response.state!=='ok'){window.alert('Suppression impossible : '+String(response.result||'erreur'));return;}
+          if(response.state!=='ok'){window.alert('{{Suppression impossible : }}'+String(response.result||'{{erreur}}'));return;}
           tile.remove();updateAfterDeletion();
         },
-        error:function(){window.alert('La suppression de la photo a échoué.');},
+        error:function(){window.alert('{{La suppression de la photo a échoué.}}');},
         complete:function(){button.disabled=false;}
       });
     });

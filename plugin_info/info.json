@@ -9,7 +9,8 @@
   "hasDependency": false,
   "hasOwnDeamon": false,
   "language": [
-    "fr_FR"
+    "fr_FR",
+    "en_US"
   ],
   "compatibility": [
     "miniplus",
@@ -19,7 +20,7 @@
     "diy",
     "v4"
   ],
-  "version": "0.6.0",
+  "version": "0.7.0",
   "display": "panel",
   "mobile": "panel"
 }
