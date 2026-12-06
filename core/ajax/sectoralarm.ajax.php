@@ -541,4 +541,14 @@ try {
     if (!is_string($pin) || !preg_match('/^[0-9]{4,10}$/D',$pin)) throw new Exception('PIN invalide');
   }
   ajax::success($eq->callSector($action,$pin));
-} catch (Throwable $e) { log::add('sectoralarm','error','Opération échouée : '.$e->getMessage()); ajax::error($e->getMessage()); }
+} catch (Throwable $e) {
+  $message=$e->getMessage();
+  $logMessage='Opération échouée : '.$message;
+  if ($message==='Installation Sector Alarm non liée') {
+    $translationPath='plugins/sectoralarm/core/ajax/sectoralarm.ajax.php';
+    $message=translate::exec('{{Installation Sector Alarm non liée}}',$translationPath);
+    $logMessage=translate::exec('{{Opération échouée : Installation Sector Alarm non liée}}',$translationPath);
+  }
+  log::add('sectoralarm','error',$logMessage);
+  ajax::error($message);
+}

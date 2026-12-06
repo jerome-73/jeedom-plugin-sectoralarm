@@ -558,7 +558,11 @@
         "Version du plugin": "Plugin version",
         "Les identifiants Sector Alarm sont désormais configurés dans les paramètres de chaque centrale. Les identifiants globaux ne sont plus utilisés. Renseignez un email et un mot de passe pour chaque centrale. Par défaut, le PIN est demandé à chaque activation ou désactivation. Le mode « Sans saisie de PIN » permet de conserver un PIN chiffré côté serveur ; sa désactivation suivie d’une sauvegarde efface le PIN enregistré.": "Sector Alarm credentials are now configured in each alarm panel’s settings. Global credentials are no longer used. Enter an email and password for each alarm panel. By default, the PIN is requested for every arming or disarming action. “No PIN prompt” stores an encrypted PIN on the server; disabling this mode and saving deletes the stored PIN."
     },
-    "plugins/sectoralarm/core/class/sectoralarm.class.php": {
+  "plugins/sectoralarm/core/ajax/sectoralarm.ajax.php": {
+    "Installation Sector Alarm non liée": "Sector Alarm installation is not linked",
+    "Opération échouée : Installation Sector Alarm non liée": "Operation failed: Sector Alarm installation is not linked"
+  },
+  "plugins/sectoralarm/core/class/sectoralarm.class.php": {
         "Armement total": "Arm",
         "Armement partiel": "Partial arm",
         "Désarmement": "Disarm",

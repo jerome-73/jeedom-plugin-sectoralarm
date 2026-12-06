@@ -2190,7 +2190,12 @@ class sectoralarmCmd extends cmd {
       );
     }
     $source=strval($labels[$id] ?? '');
-    return ($source!=='' && strval($this->getName())===$source) ? $source : '';
+    $aliases=array(
+      'arm'=>array('Armement total','Activer','Arm','Activar'),
+      'partial'=>array('Armement partiel','Partial arm','Activación parcial'),
+      'disarm'=>array('Désarmement','Désactiver','Disarm','Desactivar')
+    );
+    return ($source!=='' && in_array(strval($this->getName()),$aliases[$id] ?? array(),true)) ? $source : '';
   }
   private function widgetValueSources($eq) {
     if (!is_object($eq) || $eq->getEqType_name()!=='sectoralarm') return array();
