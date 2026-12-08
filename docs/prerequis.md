@@ -1,6 +1,6 @@
 # Prérequis techniques de Sector Alarm
 
-Le manifeste de la version 0.5.0 déclare Jeedom 4.3 comme minimum. Les composants ci-dessous sont utilisés par le code du plugin. Leur présence et leur compatibilité effective dépendent de l’installation Jeedom.
+Le manifeste de la série 0.8.x déclare Jeedom 4.3 comme version minimale. Les composants ci-dessous sont utilisés par le code du plugin. Ils ne sont pas installés automatiquement par le plugin ; leur présence dépend de l’installation Jeedom.
 
 | Composant | Usage |
 | --- | --- |

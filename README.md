@@ -1,6 +1,6 @@
 # Sector Alarm pour Jeedom
 
-Plugin communautaire en français pour intégrer des installations Sector Alarm à Jeedom. Il permet de consulter l’état des centrales, de découvrir les périphériques pris en charge et de gérer les commandes d’alarme depuis Jeedom.
+Plugin communautaire pour intégrer des installations Sector Alarm à Jeedom. L’interface est disponible en français, anglais et espagnol. Le plugin permet de consulter l’état des centrales, de découvrir les périphériques pris en charge et de gérer les commandes d’alarme depuis Jeedom.
 
 ## Fonctionnalités
 
@@ -13,14 +13,18 @@ Plugin communautaire en français pour intégrer des installations Sector Alarm 
 
 Le manifeste déclare Jeedom 4.3 comme version minimale. Les fonctions disponibles dépendent de l’installation Sector Alarm et de la configuration de Jeedom. Le client communique avec l’API distante Sector Alarm. Les archives photo sont gérées localement par le plugin.
 
-Consulte les [prérequis techniques](docs/prerequis.md) pour Python, PHP et les composants utilisés par le worker photo, les exports et le PIN mémorisé.
+Consulte la [documentation utilisateur](docs/fr_FR/index.md) et les [prérequis techniques](docs/prerequis.md) pour connaître les fonctions, les limites et les composants requis.
 
 ## État du projet
 
-Le tag `v0.5.0` identifie une version interne testée sur Jeedom. La préparation du dépôt public et de la distribution via le Market Jeedom est en cours.
+La série 0.8.x prépare la distribution via le Market Jeedom. Aucune version stable n’est publiée sur le Market à ce stade. La validation de la série 0.7.1 sur Jeedom TEST a été confirmée par le responsable du projet ; elle ne constitue pas une qualification de publication stable.
 
-- [Changelog 0.5.x](docs/changelog-0.5.md)
-- [Changelog 0.4.x](docs/changelog-0.4.md)
+Le plugin sera proposé gratuitement sur le Market. Un soutien facultatif à sa maintenance pourra être effectué via Liberapay, sans contrepartie et sans conditionner l’accès au plugin.
+
+[Soutenir le projet sur Liberapay](https://liberapay.com/jerome-73/).
+
+- [Historique des versions](CHANGELOG.md)
+- [Changelog 0.8.x](docs/changelog-0.8.md)
 
 ## Licence
 

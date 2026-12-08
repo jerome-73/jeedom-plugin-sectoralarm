@@ -1,9 +1,13 @@
 {
   "id": "sectoralarm",
   "name": "Sector Alarm",
-  "description": "Sector Alarm : centrales, découverte, périphériques et commandes PIN (expérimental)",
+  "description": {
+    "fr_FR": "Intégrez vos centrales Sector Alarm à Jeedom : suivi d’état, découverte des périphériques pris en charge, commandes d’armement et gestion locale des photos des caméras compatibles.",
+    "en_US": "Connect Sector Alarm panels to Jeedom: monitor panel status, discover supported devices, control arming and disarming, and manage local photo archives from compatible cameras.",
+    "es_ES": "Integra las centrales Sector Alarm en Jeedom: consulta su estado, descubre los dispositivos compatibles, controla el armado y desarmado y gestiona localmente las fotos de las cámaras compatibles."
+  },
   "licence": "GPL-3.0-or-later",
-  "author": "Community prototype",
+  "author": "jerome-73",
   "require": "4.3",
   "category": "security",
   "hasDependency": false,
@@ -21,7 +25,11 @@
     "diy",
     "v4"
   ],
-  "version": "0.7.1",
+  "version": "0.8.0",
+  "changelog": "https://jerome-73.github.io/jeedom-plugin-sectoralarm/#language#/changelog",
+  "documentation": "https://jerome-73.github.io/jeedom-plugin-sectoralarm/#language#/",
+  "changelog_beta": "https://jerome-73.github.io/jeedom-plugin-sectoralarm/#language#/changelog",
+  "documentation_beta": "https://jerome-73.github.io/jeedom-plugin-sectoralarm/#language#/",
   "display": "panel",
   "mobile": "panel"
 }

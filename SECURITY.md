@@ -1,14 +1,12 @@
 # Politique de sécurité
 
-## Versions suivies
+## Versions et périmètre suivis
 
-Le projet est en préparation. Le tag `v0.5.0` identifie une version interne testée sur Jeedom. Les correctifs sont préparés sur `develop`. Indiquez la version du plugin ou le SHA du commit concerné dans votre signalement.
+La série `0.8.x` prépare l’intégration au Market ; elle n’est pas encore une version stable publiée. Le tag `v0.4.60` reste la référence stable historique. Les correctifs en préparation sont développés sur `develop`. Indiquez la version du plugin et, si possible, le SHA du commit concerné dans votre signalement.
 
 ## Signaler un problème de sécurité
 
-Pendant la phase privée, les testeurs autorisés peuvent transmettre leur signalement au responsable du projet par leur canal privé habituel.
-
-Après l’ouverture du dépôt et l’activation du signalement privé GitHub, utilisez **Security → Advisories → Report a vulnerability**. Évitez les issues publiques pour les problèmes de sécurité.
+Pour un signalement confidentiel, utilisez le canal privé du responsable du projet. Si le signalement privé GitHub est activé pour le dépôt, vous pouvez également utiliser **Security → Advisories → Report a vulnerability**. N’ouvrez pas d’issue publique contenant les détails d’une vulnérabilité.
 
 Un signalement peut inclure les éléments suivants.
 
