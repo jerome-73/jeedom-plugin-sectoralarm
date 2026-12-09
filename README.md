@@ -1,31 +1,34 @@
 # Sector Alarm pour Jeedom
 
-Plugin communautaire pour intégrer des installations Sector Alarm à Jeedom. L’interface est disponible en français, anglais et espagnol. Le plugin permet de consulter l’état des centrales, de découvrir les périphériques pris en charge et de gérer les commandes d’alarme depuis Jeedom.
+Plugin communautaire non officiel pour relier des centrales Sector Alarm à Jeedom, consulter les états disponibles et utiliser les commandes prises en charge.
+
+Documentation : [Français](docs/fr_FR/index.md) · [English](docs/en_US/index.md) · [Español](docs/es_ES/index.md)
 
 ## Fonctionnalités
 
-- Suivi de l’état des centrales et des informations disponibles pour leurs périphériques.
-- Mode centrale seule pour une installation sans découverte des périphériques.
-- Armement total, armement partiel et désarmement selon les droits Jeedom et le mode PIN configuré.
-- Pour les caméras compatibles, demande de photo et galerie d’archives locales sur Desktop et Mobile. Les actions d’administration et la consultation des photos sont contrôlées par les droits Jeedom.
+- Suivi des centrales et des informations disponibles pour leurs périphériques.
+- Découverte des équipements pris en charge, avec un mode « centrale seule » si les périphériques ne doivent pas être découverts.
+- Commandes d’armement total, d’armement partiel et de désarmement, selon les capacités du compte Sector Alarm et les droits Jeedom.
+- Demande et consultation des photos des caméras compatibles, avec archives locales accessibles depuis Desktop et Mobile.
+- Interface disponible en français, anglais et espagnol.
 
-## Prérequis
+Les fonctions disponibles dépendent des réponses du service Sector Alarm et du matériel associé.
 
-Le manifeste déclare Jeedom 4.3 comme version minimale. Les fonctions disponibles dépendent de l’installation Sector Alarm et de la configuration de Jeedom. Le client communique avec l’API distante Sector Alarm. Les archives photo sont gérées localement par le plugin.
+## Installation et prérequis
 
-Consulte la [documentation utilisateur](docs/fr_FR/index.md) et les [prérequis techniques](docs/prerequis.md) pour connaître les fonctions, les limites et les composants requis.
+Le manifeste déclare Jeedom 4.3 comme version minimale. Certains composants PHP et système sont requis et ne sont pas installés automatiquement par le plugin. Consultez les [prérequis techniques](docs/prerequis.md).
 
-## État du projet
+La publication sur le Market est en préparation. En attendant, la branche `develop` est destinée aux essais sur une instance Jeedom de test. Pour l’installation depuis une source GitHub, consultez la [documentation Jeedom sur les plugins](https://doc.jeedom.com/core/4.6/fr_FR/plugin).
 
-La série 0.8.x prépare la distribution via le Market Jeedom. Aucune version stable n’est publiée sur le Market à ce stade. La validation de la série 0.7.1 sur Jeedom TEST a été confirmée par le responsable du projet ; elle ne constitue pas une qualification de publication stable.
+## Sécurité et données
 
-Le plugin sera proposé gratuitement sur le Market. Un soutien facultatif à sa maintenance pourra être effectué via Liberapay, sans contrepartie et sans conditionner l’accès au plugin.
+Ce plugin peut transmettre des commandes qui agissent sur une installation d’alarme réelle. Vérifiez la centrale sélectionnée avant toute action. Les photos archivées sont conservées localement dans Jeedom ; leur suppression confirmée est définitive. Consultez la [politique de sécurité](SECURITY.md) et la documentation utilisateur avant utilisation.
 
-[Soutenir le projet sur Liberapay](https://liberapay.com/jerome-73/).
+## Projet
 
 - [Historique des versions](CHANGELOG.md)
 - [Changelog 0.8.x](docs/changelog-0.8.md)
-
-## Licence
-
-Le code propre au plugin est sous [GPL-3.0-or-later](LICENSE). Les mentions applicables au logiciel tiers embarqué figurent dans [NOTICE](NOTICE).
+- [Contribuer au projet](CONTRIBUTING.md)
+- [Licence GPL-3.0-or-later](LICENSE)
+- Développé par [`jerome-73`](https://github.com/jerome-73)
+- Soutien facultatif : [Liberapay — jerome-73](https://liberapay.com/jerome-73/). Un don n’apporte aucun avantage ni accès supplémentaire.
