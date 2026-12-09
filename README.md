@@ -4,6 +4,10 @@ Plugin communautaire non officiel pour relier des centrales Sector Alarm à Jeed
 
 Documentation : [Français](docs/fr_FR/index.md) · [English](docs/en_US/index.md) · [Español](docs/es_ES/index.md)
 
+<p align="center">
+  <img src="plugin_info/sectoralarm_icon.png" alt="Logo Sector Alarm" width="160">
+</p>
+
 ## Fonctionnalités
 
 - Suivi des centrales et des informations disponibles pour leurs périphériques.
